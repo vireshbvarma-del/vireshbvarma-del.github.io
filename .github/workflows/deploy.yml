@@ -47,7 +47,7 @@ jobs:
         run: |
           if [ -n "$LIVE_URL" ]; then
             CLEAN_URL="${LIVE_URL%/}"
-            OLD_URL="https://ais-pre-opn634yzubeuxdbhlaxqbr-939648224709.asia-east1.run.app"
+            OLD_URL="https://dlle-hinduja-college.vercel.app"
             for f in dist/index.html dist/404.html dist/robots.txt dist/sitemap.xml; do
               if [ -f "$f" ]; then
                 sed -i "s|${OLD_URL}|${CLEAN_URL}|g" "$f"

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ais-pre-opn634yzubeuxdbhlaxqbr-939648224709.asia-east1.run.app/sitemap.xml
+Sitemap: https://dlle-hinduja-college.vercel.app/sitemap.xml
