@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #FBF9F5;
+  --color-paper-muted: #F2EEE6;
+  --color-ink: #1A1A1A;
+  --color-ink-muted: #57534E;
+  --color-navy: #0F1E36;
+  --color-navy-deep: #0A1426;
+  --color-navy-hover: #1A3154;
+  --color-brass: #8B6B2E;
+  --color-brass-light: #D4AF60;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+    font-optical-sizing: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid #8B6B2E;
+    outline-offset: 2px;
+  }
+}
+
+/* Warm Archival Parchment Surface */
+.heritage-linen-surface {
+  background-color: #FBF9F5;
+}
+
+/* Warm Stone Editorial Contrast Surface */
+.heritage-stone-bg {
+  background-color: #F1ECE2;
+}
+
+/* Deep Collegiate Navy Surface */
+.heritage-navy-plaque {
+  background-color: #0F1E36;
+  background-image: linear-gradient(180deg, #122442 0%, #0B172B 100%);
+}
+
+/* Dark Exhibition Gallery Surface */
+.heritage-gallery-dark {
+  background-color: #0B1526;
+}
+
+/* Hero Base */
+.heritage-hero-bg {
+  background-color: #0A1426;
+}
+
+/* Clean Photographic Hero Scrim (high legibility over Gateway of India photo) */
+.heritage-hero-scrim {
+  background-image:
+    linear-gradient(
+      96deg,
+      rgba(8, 16, 30, 0.92) 0%,
+      rgba(12, 24, 44, 0.80) 46%,
+      rgba(15, 30, 54, 0.42) 76%,
+      rgba(15, 30, 54, 0.24) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 16, 30, 0.42) 0%,
+      rgba(8, 16, 30, 0.08) 45%,
+      rgba(8, 16, 30, 0.88) 100%
+    );
+}
+
+.heritage-hero-scrim.theme-convocation {
+  background-image:
+    linear-gradient(
+      96deg,
+      rgba(8, 16, 30, 0.94) 0%,
+      rgba(13, 27, 49, 0.84) 46%,
+      rgba(15, 30, 54, 0.38) 78%,
+      rgba(9, 18, 34, 0.30) 100%
+    ),
+    linear-gradient(180deg, rgba(9, 18, 34, 0.4) 0%, rgba(9, 18, 34, 0.88) 100%);
+}
+
+/* Neutralized utility classes (removed sci-fi grid, spotlight, horizon beam, holo foil) */
+.future-grid-overlay {
+  display: none;
+}
+
+.future-glass-dark {
+  background-color: #0E1D35;
+}
+
+.future-glass-hero {
+  background-color: rgba(11, 22, 41, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.future-spotlight {
+  position: relative;
+}
+
+.future-horizon-beam {
+  position: relative;
+}
+
+.future-holo-foil {
+  position: relative;
+}
+
+/* Quiet Heritage Brass Hairline Rule */
+.heritage-gold-rule {
+  background-color: rgba(212, 175, 96, 0.45);
+}
+
+/* Crisp Solid Heritage Gold Accent Text */
+.heritage-gold-text {
+  color: #E2C174;
+}
+
+/* Clean Button Wrapper (no glossy glare sweep) */
+.heritage-btn-sheen {
+  position: relative;
+}
+
+/* Static Hero Photography (no Ken Burns drift) */
+.heritage-hero-motion {
+  transform: none;
+}
+
+/* Clean Archival Paper Card */
+.heritage-card-paper {
+  background-color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 30, 54, 0.05);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.heritage-card-paper:hover {
+  box-shadow: 0 6px 18px -8px rgba(15, 30, 54, 0.14);
+}
+
+/* Editorial Drop-Cap for Monograph Passages */
+.heritage-dropcap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 0.88;
+  float: left;
+  margin-right: 0.6rem;
+  margin-top: 0.15rem;
+  color: #8B6B2E;
+}
+
+/* Event Mode Accents */
+.heritage-navy-plaque.theme-convocation {
+  background-color: #0F1E36;
+  background-image: linear-gradient(180deg, #132747 0%, #0A1527 100%);
+}
+
+.event-ribbon-convocation {
+  background-color: #8B6B2E;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Subtle Desktop Scrollbar */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #F2EEE6;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #B99B58;
+    border-radius: 999px;
+    border: 2px solid #F2EEE6;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #0F1E36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

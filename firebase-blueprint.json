@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "Event": {
+      "title": "Event",
+      "description": "A DLLE campus event, extension drive, or student workshop.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["Udaan Festival", "Community", "Entrepreneurship", "Sustainability", "Workshop"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Upcoming", "Completed"]
+        },
+        "date": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "time": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "creditHours": { "type": "number" },
+        "seatsTotal": { "type": "number" },
+        "seatsRegistered": { "type": "number" },
+        "projectCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "coordinator": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "image": {
+          "type": "string",
+          "maxLength": 350000,
+          "pattern": "^(|https://[^\\s]+|/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "figureLabel": { "type": "string", "maxLength": 180 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "highlights": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "title",
+        "category",
+        "status",
+        "date",
+        "time",
+        "venue",
+        "creditHours",
+        "seatsTotal",
+        "seatsRegistered",
+        "projectCode",
+        "coordinator",
+        "summary",
+        "highlights",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "An editorial photograph in the DLLE campus and community gallery, optionally grouped into an event album.",
+      "type": "object",
+      "properties": {
+        "figureNo": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "albumName": { "type": "string", "maxLength": 100 },
+        "category": {
+          "type": "string",
+          "enum": ["Campus", "Udaan", "Outreach", "Sustainability", "Entrepreneurship", "Awards"]
+        },
+        "date": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "caption": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "image": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 350000,
+          "pattern": "^(https://[^\\s]+|/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "aspect": { "type": "string", "enum": ["wide", "standard"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "figureNo",
+        "title",
+        "category",
+        "date",
+        "location",
+        "caption",
+        "image",
+        "aspect",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "An official DLLE circular or deadline notice.",
+      "type": "object",
+      "properties": {
+        "referenceNo": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "category": {
+          "type": "string",
+          "enum": ["Circulars", "Deadlines", "Udaan", "Diary"]
+        },
+        "date": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "details": { "type": "array" },
+        "issuedBy": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "actionDeadline": { "type": "string", "maxLength": 40 },
+        "urgent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "referenceNo",
+        "title",
+        "category",
+        "date",
+        "summary",
+        "details",
+        "issuedBy",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "A university or civic honour earned by DLLE volunteers.",
+      "type": "object",
+      "properties": {
+        "year": { "type": "string", "enum": ["2025–26", "2024–25", "2023–24", "2026–27"] },
+        "award": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "event": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "recipient": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "citation": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "year",
+        "award",
+        "event",
+        "recipient",
+        "category",
+        "citation",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "StudentEnrollment": {
+      "title": "StudentEnrollment",
+      "description": "A provisional DLLE student volunteer enrollment application (PII strictly readable only by verified admins).",
+      "type": "object",
+      "properties": {
+        "refId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "pattern": "^DLLE-KPBH-2026-[0-9]{6}$"
+        },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "stream": {
+          "type": "string",
+          "enum": ["FY B.Com", "SY B.Com", "TY B.Com", "BMS", "BAF", "BBI", "BFM", "BMM / BAMMC"]
+        },
+        "rollNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "projectTrack": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]{10,20}$"
+        },
+        "submittedAt": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Verified", "Archived"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "refId",
+        "fullName",
+        "stream",
+        "rollNumber",
+        "projectTrack",
+        "email",
+        "phone",
+        "submittedAt",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteMeta": {
+      "title": "SiteMeta",
+      "description": "Tracks one-time starter content initialization status, announcement banner, event theme mode, and Udaan countdown timer.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementText": { "type": "string", "maxLength": 200 },
+        "announcementLinkLabel": { "type": "string", "maxLength": 40 },
+        "announcementTarget": {
+          "type": "string",
+          "enum": ["none", "notices", "events", "gallery", "tracks", "enroll"]
+        },
+        "eventThemeMode": {
+          "type": "string",
+          "enum": ["heritage", "udaan", "convocation"]
+        },
+        "countdownEnabled": { "type": "boolean" },
+        "countdownTitle": { "type": "string", "maxLength": 100 },
+        "countdownSubtitle": { "type": "string", "maxLength": 140 },
+        "countdownDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["seeded", "updatedAt", "updatedBy"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Delegated admin record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "label": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["email", "label", "addedAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Publicly readable DLLE events and extension projects managed exclusively by verified admins."
+    },
+    "/gallery/{photoId}": {
+      "schema": "GalleryPhoto",
+      "description": "Publicly readable campus and event album photographs managed exclusively by verified admins."
+    },
+    "/notices/{noticeId}": {
+      "schema": "Notice",
+      "description": "Publicly readable official notices and circulars managed exclusively by verified admins."
+    },
+    "/achievements/{achievementId}": {
+      "schema": "Achievement",
+      "description": "Publicly readable institutional achievements and honours managed exclusively by verified admins."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": "StudentEnrollment",
+      "description": "Student volunteer enrollment records writable on create with strict schema validation and readable/manageable exclusively by verified admins."
+    },
+    "/meta/{docId}": {
+      "schema": "SiteMeta",
+      "description": "Site initialization, urgent announcement banner, theme mode, and Udaan countdown metadata readable publicly and writable only by verified admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": "AdminMember",
+      "description": "Restricted admin access registry readable only by admins or self and writable only by the bootstrap admin."
+    }
+  }
+}

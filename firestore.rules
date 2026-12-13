@@ -1,0 +1,406 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'dllehinduja2627@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // Strict allowlist for image URLs: HTTPS only, bundled campus raster assets, or raster base64 data URLs.
+    // Explicitly blocks javascript:, data:image/svg+xml, data:text/html, http://, and path traversal.
+    function isValidImageUrl(url) {
+      return url is string &&
+        url.size() <= 350000 &&
+        (
+          url.matches('^https://[^\\s]+$') ||
+          url.matches('^/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$') ||
+          url.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isValidOptionalImageUrl(data, key) {
+      return !(key in data) ||
+        (data[key] is string && (data[key] == '' || isValidImageUrl(data[key])));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 160 &&
+        email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidStringList(list, maxItems) {
+      return list is list &&
+        list.size() >= 1 &&
+        list.size() <= maxItems &&
+        list[0] is string &&
+        list[0].size() >= 1 &&
+        list[0].size() <= 400 &&
+        list[list.size() - 1] is string &&
+        list[list.size() - 1].size() >= 1 &&
+        list[list.size() - 1].size() <= 400;
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+
+    function isValidEvent(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'status', 'date', 'time', 'venue',
+          'creditHours', 'seatsTotal', 'seatsRegistered', 'projectCode',
+          'coordinator', 'summary', 'highlights', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'category', 'status', 'date', 'time', 'venue',
+          'creditHours', 'seatsTotal', 'seatsRegistered', 'projectCode',
+          'coordinator', 'image', 'figureLabel', 'summary', 'highlights',
+          'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
+        data.category in ['Udaan Festival', 'Community', 'Entrepreneurship', 'Sustainability', 'Workshop'] &&
+        data.status in ['Upcoming', 'Completed'] &&
+        data.date is string && data.date.size() >= 3 && data.date.size() <= 40 &&
+        data.time is string && data.time.size() >= 3 && data.time.size() <= 60 &&
+        data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 180 &&
+        data.creditHours is number && data.creditHours >= 0 && data.creditHours <= 240 &&
+        data.seatsTotal is number && data.seatsTotal >= 1 && data.seatsTotal <= 5000 &&
+        data.seatsRegistered is number && data.seatsRegistered >= 0 && data.seatsRegistered <= data.seatsTotal &&
+        data.projectCode is string && data.projectCode.size() >= 2 && data.projectCode.size() <= 40 &&
+        data.coordinator is string && data.coordinator.size() >= 2 && data.coordinator.size() <= 100 &&
+        isValidOptionalImageUrl(data, 'image') &&
+        isValidOptionalString(data, 'figureLabel', 180) &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 800 &&
+        isValidStringList(data.highlights, 10) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll([
+          'figureNo', 'title', 'category', 'date', 'location',
+          'caption', 'image', 'aspect', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.keys().hasOnly([
+          'figureNo', 'title', 'albumName', 'category', 'date', 'location',
+          'caption', 'image', 'aspect', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.figureNo is string && data.figureNo.size() >= 2 && data.figureNo.size() <= 24 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        isValidOptionalString(data, 'albumName', 100) &&
+        data.category in ['Campus', 'Udaan', 'Outreach', 'Sustainability', 'Entrepreneurship', 'Awards'] &&
+        data.date is string && data.date.size() >= 3 && data.date.size() <= 40 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 120 &&
+        data.caption is string && data.caption.size() >= 5 && data.caption.size() <= 400 &&
+        data.image is string && data.image.size() >= 10 && isValidImageUrl(data.image) &&
+        data.aspect in ['wide', 'standard'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll([
+          'referenceNo', 'title', 'category', 'date', 'summary',
+          'details', 'issuedBy', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceNo', 'title', 'category', 'date', 'summary',
+          'details', 'issuedBy', 'actionDeadline', 'urgent',
+          'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.referenceNo is string && data.referenceNo.size() >= 2 && data.referenceNo.size() <= 40 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 180 &&
+        data.category in ['Circulars', 'Deadlines', 'Udaan', 'Diary'] &&
+        data.date is string && data.date.size() >= 3 && data.date.size() <= 40 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600 &&
+        isValidStringList(data.details, 10) &&
+        data.issuedBy is string && data.issuedBy.size() >= 2 && data.issuedBy.size() <= 120 &&
+        isValidOptionalString(data, 'actionDeadline', 40) &&
+        (!('urgent' in data) || data.urgent is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll([
+          'year', 'award', 'event', 'recipient', 'category',
+          'citation', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.keys().hasOnly([
+          'year', 'award', 'event', 'recipient', 'category',
+          'citation', 'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.year in ['2026–27', '2025–26', '2024–25', '2023–24'] &&
+        data.award is string && data.award.size() >= 3 && data.award.size() <= 160 &&
+        data.event is string && data.event.size() >= 3 && data.event.size() <= 160 &&
+        data.recipient is string && data.recipient.size() >= 2 && data.recipient.size() <= 160 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.citation is string && data.citation.size() >= 10 && data.citation.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidEnrollment(data) {
+      return data.keys().hasAll([
+          'refId', 'fullName', 'stream', 'rollNumber', 'projectTrack',
+          'email', 'phone', 'submittedAt', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'refId', 'fullName', 'stream', 'rollNumber', 'projectTrack',
+          'email', 'phone', 'submittedAt', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.refId is string && data.refId.size() >= 10 && data.refId.size() <= 40 &&
+        data.refId.matches('^DLLE-KPBH-2026-[0-9]{6}$') &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100 &&
+        data.stream in ['FY B.Com', 'SY B.Com', 'TY B.Com', 'BMS', 'BAF', 'BBI', 'BFM', 'BMM / BAMMC'] &&
+        data.rollNumber is string && data.rollNumber.size() >= 2 && data.rollNumber.size() <= 40 &&
+        data.projectTrack is string && data.projectTrack.size() >= 2 && data.projectTrack.size() <= 100 &&
+        isValidEmail(data.email) && data.email.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 20 &&
+        data.phone.matches('^[0-9+\\-\\s()]{10,20}$') &&
+        data.submittedAt is string && data.submittedAt.size() >= 3 && data.submittedAt.size() <= 40 &&
+        data.status in ['Pending', 'Verified', 'Archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteMeta(data) {
+      return data.keys().hasAll(['seeded', 'updatedAt', 'updatedBy']) &&
+        data.keys().hasOnly([
+          'seeded', 'announcementEnabled', 'announcementText',
+          'announcementLinkLabel', 'announcementTarget', 'eventThemeMode',
+          'countdownEnabled', 'countdownTitle', 'countdownSubtitle', 'countdownDate',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        data.seeded is bool &&
+        (!('announcementEnabled' in data) || data.announcementEnabled is bool) &&
+        isValidOptionalString(data, 'announcementText', 200) &&
+        isValidOptionalString(data, 'announcementLinkLabel', 40) &&
+        (!('announcementTarget' in data) ||
+          data.announcementTarget in ['none', 'notices', 'events', 'gallery', 'tracks', 'enroll']) &&
+        (!('eventThemeMode' in data) ||
+          data.eventThemeMode in ['heritage', 'udaan', 'convocation']) &&
+        (!('countdownEnabled' in data) || data.countdownEnabled is bool) &&
+        isValidOptionalString(data, 'countdownTitle', 100) &&
+        isValidOptionalString(data, 'countdownSubtitle', 140) &&
+        (!('countdownDate' in data) ||
+          (data.countdownDate is string && data.countdownDate.size() <= 20 &&
+            data.countdownDate.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$'))) &&
+        data.updatedAt is timestamp &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'label', 'addedAt', 'addedBy']) &&
+        data.keys().hasOnly(['email', 'label', 'addedAt', 'addedBy']) &&
+        isValidEmail(data.email) &&
+        data.label is string && data.label.size() >= 2 && data.label.size() <= 80 &&
+        data.addedAt is timestamp &&
+        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128;
+    }
+
+    // ---------- Public Portal Collections (Public Read, Verified Admin Write) ----------
+
+    match /events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if resource.data.status in ['Upcoming', 'Completed'];
+      allow create: if isVerifiedUser() &&
+        isValidId(eventId) &&
+        isValidEvent(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(eventId) &&
+        isValidEvent(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'status', 'date', 'time', 'venue',
+          'creditHours', 'seatsTotal', 'seatsRegistered', 'projectCode',
+          'coordinator', 'image', 'figureLabel', 'summary', 'highlights', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(eventId) && isAdmin();
+    }
+
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if resource.data.aspect in ['wide', 'standard'];
+      allow create: if isVerifiedUser() &&
+        isValidId(photoId) &&
+        isValidGalleryPhoto(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(photoId) &&
+        isValidGalleryPhoto(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'figureNo', 'title', 'albumName', 'category', 'date', 'location',
+          'caption', 'image', 'aspect', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(photoId) && isAdmin();
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId);
+      allow list: if resource.data.category in ['Circulars', 'Deadlines', 'Udaan', 'Diary'];
+      allow create: if isVerifiedUser() &&
+        isValidId(noticeId) &&
+        isValidNotice(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(noticeId) &&
+        isValidNotice(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'referenceNo', 'title', 'category', 'date', 'summary',
+          'details', 'issuedBy', 'actionDeadline', 'urgent', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(noticeId) && isAdmin();
+    }
+
+    match /achievements/{achievementId} {
+      allow get: if isValidId(achievementId);
+      allow list: if resource.data.year in ['2026–27', '2025–26', '2024–25', '2023–24'];
+      allow create: if isVerifiedUser() &&
+        isValidId(achievementId) &&
+        isValidAchievement(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(achievementId) &&
+        isValidAchievement(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'year', 'award', 'event', 'recipient', 'category', 'citation', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(achievementId) && isAdmin();
+    }
+
+    // ---------- Student Volunteer Enrollments (PII Strictly Isolated to Verified Admins) ----------
+    match /enrollments/{enrollmentId} {
+      allow get: if isVerifiedUser() && isValidId(enrollmentId) && isAdmin();
+      allow list: if isVerifiedUser() &&
+        resource.data.status in ['Pending', 'Verified', 'Archived'] &&
+        isAdmin();
+      allow create: if isValidId(enrollmentId) &&
+        isValidEnrollment(incoming()) &&
+        incoming().status == 'Pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(enrollmentId) &&
+        isValidEnrollment(incoming()) &&
+        incoming().refId == existing().refId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(enrollmentId) && isAdmin();
+    }
+
+    match /meta/{docId} {
+      allow get: if docId == 'site';
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        docId == 'site' &&
+        isValidSiteMeta(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        docId == 'site' &&
+        isValidSiteMeta(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'seeded', 'announcementEnabled', 'announcementText',
+          'announcementLinkLabel', 'announcementTarget', 'eventThemeMode',
+          'countdownEnabled', 'countdownTitle', 'countdownSubtitle', 'countdownDate',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // ---------- Restricted Admin Registry (PII Isolated) ----------
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) &&
+        (request.auth.uid == adminUid || isBootstrapAdmin());
+      allow list: if isBootstrapAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().addedAt == request.time &&
+        isBootstrapAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminMember(incoming()) &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().addedAt == existing().addedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'label']) &&
+        isBootstrapAdmin();
+      allow delete: if isVerifiedUser() && isValidId(adminUid) && isBootstrapAdmin();
+    }
+  }
+}

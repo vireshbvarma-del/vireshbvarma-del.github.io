@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0F1E36" />
+  <rect x="44" y="44" width="424" height="424" rx="76" fill="none" stroke="#8B6B2E" stroke-width="10" stroke-opacity="0.7" />
+  <text x="256" y="248" text-anchor="middle" fill="#FBF9F5" font-family="Georgia, serif" font-size="136" font-weight="700">DLLE</text>
+  <line x1="136" y1="292" x2="376" y2="292" stroke="#8B6B2E" stroke-width="8" stroke-linecap="round" />
+  <text x="256" y="352" text-anchor="middle" fill="#E8DEC8" font-family="system-ui, sans-serif" font-size="40" font-weight="600" letter-spacing="8">HINDUJA</text>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "name": "DLLE - K.P.B. Hinduja College",
+  "description": "Department of Lifelong Learning & Extension at K.P.B. Hinduja College of Commerce, Mumbai. Events, notices, achievements, gallery, and student managers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

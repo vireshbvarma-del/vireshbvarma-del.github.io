@@ -1,0 +1,652 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Share2,
+  X,
+} from 'lucide-react';
+import { EventItem, GalleryItem, NoticeItem } from '../data/dlleData';
+import { EditorialImage } from './EditorialImage';
+
+function useModalLock(isOpen: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
+}
+
+/* ---------- Notice Detail Bottom Sheet / Modal (Public Read-Only) ---------- */
+interface NoticeSheetProps {
+  notice: NoticeItem | null;
+  onClose: () => void;
+}
+
+export function NoticeSheet({ notice, onClose }: NoticeSheetProps) {
+  const [copied, setCopied] = useState(false);
+  useModalLock(Boolean(notice), onClose);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [notice?.id]);
+
+  const handleCopy = async () => {
+    if (!notice) return;
+    const text = `${notice.referenceNo} — ${notice.title}\nDate: ${notice.date}\nIssued by: ${notice.issuedBy}\n\n${notice.summary}\n\n${notice.details.map((d, i) => `${i + 1}. ${d}`).join('\n')}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {notice && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#060D1A]/65 backdrop-blur-sm sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notice-sheet-title"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="relative flex max-h-[90dvh] w-full sm:max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl bg-[#FBF9F5] border border-[#D4AF60]/35 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Collegiate Navy & Brushed Gold Masthead */}
+            <div className="relative heritage-navy-plaque text-[#FBF9F5] border-b border-[#D4AF60]/35">
+              <div
+                aria-hidden="true"
+                className="heritage-gold-rule absolute inset-x-0 top-0 h-[2.5px]"
+              />
+              <div className="sm:hidden flex justify-center pt-2.5 pb-0.5">
+                <span className="h-1.5 w-10 rounded-full bg-white/25" aria-hidden="true" />
+              </div>
+              <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-4 sm:py-5">
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#E5C67A] tabular-nums">
+                    {notice.referenceNo} · {notice.category} · {notice.date}
+                  </p>
+                  <h3
+                    id="notice-sheet-title"
+                    className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#FBF9F5] leading-snug"
+                  >
+                    {notice.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close circular"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+              <p className="text-[15px] leading-[1.75] text-[#1A1A1A]">{notice.summary}</p>
+
+              <div className="border-t border-[#0F1E36]/10 pt-4">
+                <h4 className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[#8B6B2E] mb-3">
+                  Key Highlights &amp; Guidelines
+                </h4>
+                <ol className="space-y-3 text-sm leading-relaxed text-[#1A1A1A]">
+                  {notice.details.map((clause, index) => (
+                    <li key={clause} className="flex gap-3">
+                      <span className="font-mono text-xs font-semibold text-[#8B6B2E] pt-0.5 tabular-nums shrink-0">
+                        0{index + 1}.
+                      </span>
+                      <span>{clause}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-[#8B6B2E]/20 bg-white p-4 text-sm">
+                <div>
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8B6B2E]">
+                    Issued By
+                  </dt>
+                  <dd className="mt-1 font-medium text-[#0F1E36]">{notice.issuedBy}</dd>
+                </div>
+                {notice.actionDeadline && (
+                  <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8B6B2E]">
+                      Key Date
+                    </dt>
+                    <dd className="mt-1 font-mono font-semibold text-[#0F1E36] tabular-nums">
+                      {notice.actionDeadline}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 border-t border-[#0F1E36]/10 bg-white/80 px-5 sm:px-7 py-4 pb-safe">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="heritage-btn-sheen flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F1E36] px-4 py-2 text-sm font-semibold text-[#FBF9F5] hover:bg-[#1A3154] transition-colors cursor-pointer"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+                    <span>Copied Notice Text</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+                    <span>Copy Notice to Share</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex min-h-[44px] items-center justify-center rounded-xl border border-[#0F1E36]/15 bg-[#FBF9F5] px-5 py-2 text-sm font-semibold text-[#0F1E36] hover:bg-[#EFEAE0] transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ---------- Public Event Story & Highlights Sheet (Zero Personal Forms) ---------- */
+interface EventSheetProps {
+  event: EventItem | null;
+  onClose: () => void;
+}
+
+export function EventSheet({ event, onClose }: EventSheetProps) {
+  const [shared, setShared] = useState(false);
+  const [photoIdx, setPhotoIdx] = useState(0);
+
+  useModalLock(Boolean(event), onClose);
+
+  useEffect(() => {
+    setShared(false);
+    setPhotoIdx(0);
+  }, [event?.id]);
+
+  const eventPhotos = event
+    ? event.galleryImages && event.galleryImages.length > 0
+      ? event.galleryImages
+      : event.image
+      ? [event.image]
+      : []
+    : [];
+  const activePhoto = eventPhotos[photoIdx] ?? eventPhotos[0];
+
+  const handleShareEvent = async () => {
+    if (!event) return;
+    const shareText = `DLLE · K.P.B. Hinduja College\n${event.title}\nDate: ${event.date} (${event.time})\nVenue: ${event.venue}\n\n${event.summary}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: event.title,
+          text: shareText,
+        });
+      } else {
+        await navigator.clipboard.writeText(shareText);
+      }
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2200);
+    } catch {
+      // User cancelled share dialog
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {event && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#060D1A]/65 backdrop-blur-sm sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="event-sheet-title"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="relative flex max-h-[92dvh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-2xl bg-[#FBF9F5] border border-[#D4AF60]/35 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Collegiate Navy & Brushed Gold Masthead */}
+            <div className="relative heritage-navy-plaque text-[#FBF9F5] border-b border-[#D4AF60]/35">
+              <div
+                aria-hidden="true"
+                className="heritage-gold-rule absolute inset-x-0 top-0 h-[2.5px]"
+              />
+              <div className="sm:hidden flex justify-center pt-2.5 pb-0.5">
+                <span className="h-1.5 w-10 rounded-full bg-white/25" aria-hidden="true" />
+              </div>
+              <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-4 sm:py-5">
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#E5C67A]">
+                    {event.projectCode} · {event.category} · {event.status}
+                  </p>
+                  <h3
+                    id="event-sheet-title"
+                    className="mt-1.5 font-serif text-xl sm:text-2xl font-semibold text-[#FBF9F5] leading-snug"
+                  >
+                    {event.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close event details"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+              {activePhoto && (
+                <figure>
+                  <div className="rounded-2xl bg-white p-2 border border-[#8B6B2E]/25 shadow-[0_14px_34px_-16px_rgba(15,30,54,0.22)]">
+                    <EditorialImage
+                      src={activePhoto}
+                      alt={event.title}
+                      title={event.title}
+                      className="aspect-[16/9] w-full rounded-xl"
+                    />
+                  </div>
+                  {eventPhotos.length > 1 && (
+                    <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-1">
+                      {eventPhotos.map((src, idx) => {
+                        const isActive = idx === photoIdx;
+                        return (
+                          <button
+                            key={src}
+                            type="button"
+                            onClick={() => setPhotoIdx(idx)}
+                            aria-label={`View event photo ${idx + 1} of ${eventPhotos.length}`}
+                            className={`relative shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition-all cursor-pointer ${
+                              isActive
+                                ? 'border-[#8B6B2E] shadow-xs scale-[1.02]'
+                                : 'border-transparent opacity-70 hover:opacity-100'
+                            }`}
+                          >
+                            <EditorialImage
+                              src={src}
+                              alt={`${event.title} photo ${idx + 1}`}
+                              className="h-14 w-24 rounded-md"
+                            />
+                          </button>
+                        );
+                      })}
+                      <span className="ml-auto shrink-0 pl-2 font-mono text-[11px] text-[#57534E] tabular-nums">
+                        Photo {photoIdx + 1} / {eventPhotos.length}
+                      </span>
+                    </div>
+                  )}
+                  {event.figureLabel && (
+                    <figcaption className="mt-2.5 font-serif text-xs italic text-[#57534E]">
+                      {event.figureLabel}
+                    </figcaption>
+                  )}
+                </figure>
+              )}
+
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-[#8B6B2E]/20 bg-white p-4 text-sm">
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8B6B2E]">
+                    Date
+                  </dt>
+                  <dd className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[#0F1E36] tabular-nums">
+                    {event.date}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8B6B2E]">
+                    Schedule
+                  </dt>
+                  <dd className="mt-1 text-xs sm:text-sm font-medium text-[#1A1A1A]">
+                    {event.time}
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="text-[15px] leading-[1.78] text-[#1A1A1A]">{event.summary}</p>
+
+              <div>
+                <h4 className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[#8B6B2E] mb-3">
+                  Programme Highlights
+                </h4>
+                <ul className="space-y-2.5 text-sm text-[#1A1A1A]">
+                  {event.highlights.map((item, idx) => (
+                    <li key={item} className="flex gap-3 leading-relaxed">
+                      <span
+                        className="font-mono text-xs font-semibold text-[#8B6B2E] pt-0.5 tabular-nums shrink-0"
+                        aria-hidden="true"
+                      >
+                        0{idx + 1}.
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="border-t border-[#0F1E36]/10 pt-4 text-sm text-[#57534E] space-y-1.5">
+                <p>
+                  <span className="font-semibold text-[#0F1E36]">Venue:</span> {event.venue}
+                </p>
+                <p>
+                  <span className="font-semibold text-[#0F1E36]">Lead Coordination:</span>{' '}
+                  {event.coordinator}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 border-t border-[#0F1E36]/10 bg-white/80 px-5 sm:px-7 py-4 pb-safe">
+              <button
+                type="button"
+                onClick={handleShareEvent}
+                className="heritage-btn-sheen flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F1E36] px-5 py-2 text-sm font-semibold text-[#FBF9F5] hover:bg-[#1A3154] active:scale-[0.99] transition-all cursor-pointer"
+              >
+                {shared ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+                    <span>Event Details Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+                    <span>Share Event Details</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[44px] rounded-xl border border-[#0F1E36]/15 bg-[#FBF9F5] px-5 py-2 text-sm font-semibold text-[#0F1E36] hover:bg-[#EFEAE0] transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ---------- Museum Darkroom Gallery Lightbox with Interactive Thumbnail Filmstrip ---------- */
+interface GalleryLightboxProps {
+  items: GalleryItem[];
+  activeIndex: number | null;
+  onChangeIndex: (index: number | null) => void;
+}
+
+export function GalleryLightbox({
+  items,
+  activeIndex,
+  onChangeIndex,
+}: GalleryLightboxProps) {
+  const touchStartX = useRef<number | null>(null);
+  const [sharedPhoto, setSharedPhoto] = useState(false);
+  const isOpen = activeIndex !== null && items[activeIndex] !== undefined;
+
+  useEffect(() => {
+    setSharedPhoto(false);
+  }, [activeIndex]);
+
+  useEffect(() => {
+    if (!isOpen || activeIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onChangeIndex(null);
+      if (e.key === 'ArrowRight') {
+        onChangeIndex((activeIndex + 1) % items.length);
+      }
+      if (e.key === 'ArrowLeft') {
+        onChangeIndex((activeIndex - 1 + items.length) % items.length);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, activeIndex, items.length, onChangeIndex]);
+
+  if (!isOpen || activeIndex === null) return null;
+
+  const current = items[activeIndex];
+  const goPrev = () => onChangeIndex((activeIndex - 1 + items.length) % items.length);
+  const goNext = () => onChangeIndex((activeIndex + 1) % items.length);
+
+  const handleSharePhoto = async () => {
+    const shareText = `DLLE · K.P.B. Hinduja College\n${current.title}\n${current.caption}\n${current.location} · ${current.date}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: current.title, text: shareText });
+      } else {
+        await navigator.clipboard.writeText(shareText);
+      }
+      setSharedPhoto(true);
+      window.setTimeout(() => setSharedPhoto(false), 2000);
+    } catch {
+      // User dismissed share sheet
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col heritage-gallery-dark text-[#FBF9F5]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photograph viewer: ${current.title}`}
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null) return;
+        const delta = e.changedTouches[0].clientX - touchStartX.current;
+        if (Math.abs(delta) > 45) {
+          if (delta < 0) goNext();
+          else goPrev();
+        }
+        touchStartX.current = null;
+      }}
+    >
+      {/* Top Curatorial Header */}
+      <div className="relative flex h-14 items-center justify-between gap-3 border-b border-[#D4AF60]/25 bg-[#060D1A]/80 backdrop-blur-md px-4 sm:px-6 shrink-0">
+        <div
+          aria-hidden="true"
+          className="heritage-gold-rule absolute inset-x-0 bottom-0 h-[1px] opacity-55"
+        />
+        <p className="font-mono text-xs text-[#E5C67A] tabular-nums truncate">
+          {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+          <span className="text-white/45 mx-2">·</span>
+          <span className="text-[#FBF9F5]/85">{current.albumName || current.figureNo}</span>
+        </p>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleSharePhoto}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-xs font-medium text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
+          >
+            {sharedPhoto ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
+                <span className="hidden sm:inline">Share Story</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeIndex(null)}
+            aria-label="Close photograph viewer"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Museum-Matted Photograph Stage */}
+      <div className="relative flex flex-1 items-center justify-center p-4 sm:px-16 sm:py-6 overflow-hidden">
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous photograph"
+            className="hidden sm:flex absolute left-4 lg:left-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+
+        <div className="max-h-full max-w-4xl w-full flex flex-col items-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, scale: 0.985 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.985 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="w-full flex flex-col items-center"
+            >
+              {/* Warm Museum Archival Paper Mat Frame */}
+              <div className="w-full rounded-2xl bg-[#FBF9F5] p-2 sm:p-2.5 border border-[#D4AF60]/45 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]">
+                <div className="overflow-hidden rounded-xl bg-[#071122]">
+                  <EditorialImage
+                    src={current.image}
+                    alt={current.title}
+                    title={current.title}
+                    className="w-full max-h-[50dvh] sm:max-h-[58dvh] aspect-[4/3] sm:aspect-[16/10]"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4 w-full text-left sm:text-center max-w-2xl px-1">
+                <h3 className="font-serif text-lg sm:text-2xl font-semibold text-[#FBF9F5] leading-snug">
+                  {current.title}
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-[#FBF9F5]/78 leading-relaxed">
+                  {current.caption}
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] text-[#E5C67A]/90">
+                  {current.location} · {current.date} · {current.category}
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {items.length > 1 && (
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next photograph"
+            className="hidden sm:flex absolute right-4 lg:right-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {/* Interactive Bottom Thumbnail Filmstrip (Desktop + Mobile) */}
+      {items.length > 1 && (
+        <div className="border-t border-white/10 bg-[#050B16]/90 px-4 py-3 pb-safe shrink-0">
+          <div className="mx-auto max-w-4xl flex items-center gap-2 overflow-x-auto no-scrollbar justify-start sm:justify-center">
+            {items.map((item, idx) => {
+              const selected = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onChangeIndex(idx)}
+                  aria-label={`View photo ${idx + 1}: ${item.title}`}
+                  aria-current={selected ? 'true' : undefined}
+                  className={`relative h-12 w-16 sm:h-14 sm:w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                    selected
+                      ? 'border-[#E5C67A] ring-2 ring-[#E5C67A]/45 opacity-100 scale-[1.04]'
+                      : 'border-white/15 opacity-55 hover:opacity-90'
+                  }`}
+                >
+                  <EditorialImage
+                    src={item.image}
+                    alt={item.title}
+                    title={item.title}
+                    className="h-full w-full"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile Prev / Next Quick Bar */}
+          <div className="mt-2.5 flex sm:hidden items-center justify-between gap-2.5">
+            <button
+              type="button"
+              onClick={goPrev}
+              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-white cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+              <span>Previous</span>
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-white cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
