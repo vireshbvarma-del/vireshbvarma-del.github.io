@@ -1453,7 +1453,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Principal & Chief Patron',
     group: 'Leadership & Faculty',
     streamOrDept: 'K.P.B. Hinduja College of Commerce (Autonomous)',
-    portfolio: 'Institutional Patronage, Academic Vision & University Extension Governance',
+    portfolio:
+      'Chief institutional patron championing academic autonomy, civic values, and holistic student growth across K.P.B. Hinduja College.',
     officeHours: 'Principal’s Office · K.P.B. Hinduja College',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/principal_navin_punjabi.jpg',
@@ -1465,7 +1466,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Vice-Principal',
     group: 'Leadership & Faculty',
     streamOrDept: 'K.P.B. Hinduja College of Commerce (Autonomous)',
-    portfolio: 'Institutional Guidance, Extension Oversight & Student Development Initiatives',
+    portfolio:
+      'Guiding academic leadership and cross-department extension synergy to nurture socially responsible commerce graduates.',
     officeHours: 'Vice-Principal’s Office · K.P.B. Hinduja College',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/vp_chandrakala_joshi.jpg',
@@ -1477,7 +1479,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Convener — DLLE',
     group: 'Leadership & Faculty',
     streamOrDept: 'DLLE Unit Leadership',
-    portfolio: 'University of Mumbai Liaison, 120-Hour Extension Compliance & Annual Certification',
+    portfolio:
+      'Official University of Mumbai DLLE liaison steering annual unit governance, extension standards, and certification excellence.',
     officeHours: 'DLLE Desk · Mon – Sat · 10:00 AM – 04:00 PM',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/convener_kailas_kagade.jpg',
@@ -1489,7 +1492,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Co-Convener — DLLE',
     group: 'Leadership & Faculty',
     streamOrDept: 'DLLE Unit Leadership',
-    portfolio: 'Community Campaigns, Beach Cleanups, Training Programmes & Project Mentorship',
+    portfolio:
+      'Mentoring flagship community drives, coastal sustainability missions, inter-collegiate training programmes, and student leadership.',
     officeHours: 'DLLE Desk · Mon – Sat · 10:00 AM – 04:00 PM',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/coconvener_mrunalini_shringare.jpg',
@@ -1501,7 +1505,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Faculty Member (Aided Section)',
     group: 'Leadership & Faculty',
     streamOrDept: 'Aided Section · DLLE Committee',
-    portfolio: 'Extension Project Guidance, Community Drives & Student Report Verification',
+    portfolio:
+      'Mentoring Aided-section extension teams in community literacy, social outreach planning, and annual project report evaluation.',
     officeHours: 'DLLE Faculty Consultation Hours',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/faculty_mithu_biswas.jpg',
@@ -1513,7 +1518,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Faculty Member (Aided Section)',
     group: 'Leadership & Faculty',
     streamOrDept: 'Aided Section · DLLE Committee',
-    portfolio: 'Extension Curriculum Mentorship, Field Research & Academic Coordination',
+    portfolio:
+      'Guiding field survey methodology, research-oriented extension curricula, and academic quality reviews across Aided cohorts.',
     officeHours: 'DLLE Faculty Consultation Hours',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/faculty_jayashree_patil_dake.jpg',
@@ -1525,7 +1531,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Faculty Member (Self Finance)',
     group: 'Leadership & Faculty',
     streamOrDept: 'Self Finance Section · DLLE Committee',
-    portfolio: 'Self-Finance Volunteer Coordination, Career & Industry Orientation Projects',
+    portfolio:
+      'Spearheading Self-Finance student participation across Career Projects, Industry Orientation placements, and skill workshops.',
     officeHours: 'DLLE Faculty Consultation Hours',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/faculty_rashmi_maurya.jpg',
@@ -1537,7 +1544,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Faculty Member (Self Finance)',
     group: 'Leadership & Faculty',
     streamOrDept: 'Self Finance Section · DLLE Committee',
-    portfolio: 'Self-Finance Extension Guidance, Project Preparation & Documentation Review',
+    portfolio:
+      'Advising Self-Finance cohorts on structured extension documentation, viva preparation, and University compliance audits.',
     officeHours: 'DLLE Faculty Consultation Hours',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/faculty_shital_mody.jpg',
@@ -1551,7 +1559,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBLSCM',
-    portfolio: 'Volunteer Coordination, First-Term Training & Field Event Operations',
+    portfolio:
+      'Orchestrating end-to-end unit operations, first-term volunteer onboarding, and seamless field execution across Mumbai drives.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_viresh_varma.jpg',
@@ -1563,7 +1572,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBCOM',
-    portfolio: 'Career Project (CP) Charts, Volunteer Rosters & Academic Records',
+    portfolio:
+      'Leading Career Project (CP) exhibition curation, volunteer cohort rosters, and academic record coordination.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_rasika_devlu.jpg',
@@ -1575,7 +1585,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBAF',
-    portfolio: 'Student Registrations, Attendance Logs & College-Level Activities',
+    portfolio:
+      'Managing annual student registrations, verified attendance ledgers, and campus-wide awareness programmes.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_ritika_kanojiya.jpg',
@@ -1587,7 +1598,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBBA',
-    portfolio: 'Community Mobilization, Walkathon & Entrepreneurship Initiatives',
+    portfolio:
+      'Driving grassroots community mobilization, Worli walkathon formations, and youth entrepreneurship tracks.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_shravan_dhavan.jpg',
@@ -1599,7 +1611,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBBI',
-    portfolio: 'Extension Work Project Reports, Proforma Audits & Volunteer Support',
+    portfolio:
+      'Overseeing annual Extension Work Project reports, proforma verification checkpoints, and peer guidance desks.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_pratham_somani.jpg',
@@ -1611,7 +1624,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'TYBCOM',
-    portfolio: 'Senior Student Leadership, Extension Coordination & Inter-Collegiate Liaison',
+    portfolio:
+      'Providing senior council mentorship, strategic unit planning, and inter-collegiate University of Mumbai liaison.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_moksham_jain.jpg',
@@ -1623,7 +1637,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBBA',
-    portfolio: 'Civic Campaigns, Environmental Drives & Digital Documentation',
+    portfolio:
+      'Leading coastal cleanup campaigns, urban sustainability drives, and structured digital documentation workflows.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_harsh_kumar_saini.jpg',
@@ -1635,7 +1650,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Student Manager',
     group: 'Student Managers',
     streamOrDept: 'SYBAF',
-    portfolio: 'Outreach Coordination, Cultural Activities & Volunteer Mentoring',
+    portfolio:
+      'Coordinating inclusive community outreach, cultural showcase contingents, and first-year volunteer mentoring.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_krupa_gharat.jpg',
@@ -1649,7 +1665,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Deputy Student Manager',
     group: 'Deputy Student Managers',
     streamOrDept: 'SYBCOM',
-    portfolio: 'Field Coordination, Attendance Tracking & Community Campaigns',
+    portfolio:
+      'Bridging field-site coordination, on-ground attendance accuracy, and rapid volunteer deployment during outreach drives.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/dsm_nakul_rajpurohit.jpg',
@@ -1661,7 +1678,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Deputy Student Manager',
     group: 'Deputy Student Managers',
     streamOrDept: 'SYBFM (CFP)',
-    portfolio: 'Campus Competitions, Poster & Slogan Drives & Volunteer Helpdesk',
+    portfolio:
+      'Spearheading campus competitions, poster and slogan exhibitions, and daily student query resolution at the DLLE desk.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/dsm_sarthak_sharma.jpg',
@@ -1673,7 +1691,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Deputy Student Manager',
     group: 'Deputy Student Managers',
     streamOrDept: 'SYBLSCM',
-    portfolio: 'Beach Cleanup Logistics, Walkathon Support & Volunteer Discipline',
+    portfolio:
+      'Directing coastal cleanup supply chains, walkathon route logistics, and orderly batch movement on location.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/dsm_rishi_chaudhri.jpg',
@@ -1685,13 +1704,14 @@ export const TEAM_MEMBERS: TeamMember[] = [
     role: 'Deputy Student Manager',
     group: 'Deputy Student Managers',
     streamOrDept: 'TYBLSCM',
-    portfolio: 'Senior Batch Mentoring, Workshop Coordination & Field Execution',
+    portfolio:
+      'Mentoring junior volunteer squads, coordinating skill-building workshops, and ensuring smooth programme execution.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/dsm_arihant_jain.jpg',
   },
 
-  // Student Executives (grouped by wing: Documents & Tech -> Social Media -> Creatives & Design -> Discipline)
+  // Student Executives (grouped by wing: Documents & Tech -> Social Media -> Creatives & Design -> Discipline -> Logistics -> Marketing & PR -> Finance -> Events -> Anchoring)
   {
     id: 'tm-exec-docs-tech',
     name: 'Mr. Sneh Pant',
@@ -1700,7 +1720,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Documents & Tech Wing',
     portfolio:
-      'Official DLLE Documentation, Event Reporting, Digital Assets & Technical Coordination',
+      'Architecting digital documentation workflows, official event dossiers, and technical presentation systems for the unit.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.44.24_AM_b07a80d8.jpeg',
@@ -1713,7 +1733,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Documents & Tech Wing',
     portfolio:
-      'Official DLLE Documentation, Event Records, Digital Assets & Technical Coordination',
+      'Curating verified event chronicles, volunteer participation archives, and structured University submission records.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.44.24_AM__1__24590c2e.jpeg',
@@ -1726,7 +1746,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Documents & Tech Wing',
     portfolio:
-      'Official DLLE Documentation, Event Records, Digital Assets & Technical Coordination',
+      'Compiling concise post-event summaries, meeting minutes, and clean digital registers for seamless faculty review.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_11.08.38_PM_1ed618c2.jpeg',
@@ -1740,7 +1760,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Documents & Tech Wing',
     portfolio:
-      'Official DLLE Documentation, Event Reporting, Digital Assets & Technical Coordination',
+      'Powering AV technical setups, digital registration sheets, and real-time portal media preparation during campus events.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/aayan_7d4a6e11.jpg',
@@ -1754,7 +1774,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Social Media Wing',
     portfolio:
-      'Official DLLE Social Media Strategy, Event Coverage, Reels & Campus Digital Outreach',
+      'Shaping DLLE Hinduja’s digital voice through campaign calendars, storytelling captions, and consistent campus engagement.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.44.26_AM_a1ccfa79.jpeg',
@@ -1767,7 +1787,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Social Media Wing',
     portfolio:
-      'Official DLLE Social Media Strategy, Event Coverage, Reels & Campus Digital Outreach',
+      'Directing dynamic event reels, on-ground video transitions, and high-energy aftermovies from Mumbai drives.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-27_at_11.07.38_PM_1cf362f0.jpeg',
@@ -1781,7 +1801,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Social Media Wing',
     portfolio:
-      'Official DLLE Social Media Strategy, Event Coverage, Reels & Campus Digital Outreach',
+      'Capturing live candid event stories, behind-the-scenes volunteer moments, and instant campus highlight updates.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_7.50.20_AM_ecab25b3.jpeg',
@@ -1795,7 +1815,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Social Media Wing',
     portfolio:
-      'Official DLLE Social Media Strategy, Event Coverage, Reels & Campus Digital Outreach',
+      'Crafting cohesive grid narratives, interactive student polls, and thoughtful outreach posts that amplify social impact.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_10.51.13_PM_90a0e7df.jpeg',
@@ -1809,7 +1829,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Creatives & Design Wing',
     portfolio:
-      'Visual Design, Event Posters, Banners, Stage Creatives & Institutional Graphics',
+      'Leading visual identity aesthetics across flagship event posters, formal invitations, and exhibition stage backdrops.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_7.08.26_PM__1__7eea72ef.jpeg',
@@ -1822,7 +1842,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Creatives & Design Wing',
     portfolio:
-      'Visual Design, Event Posters, Banners, Stage Creatives & Institutional Graphics',
+      'Designing clean typographic layouts, social media carousel templates, and cohesive digital collaterals.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_11.38.20_PM_578b5916.jpeg',
@@ -1836,7 +1856,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Creatives & Design Wing',
     portfolio:
-      'Visual Design, Event Posters, Banners, Stage Creatives & Institutional Graphics',
+      'Creating vibrant hand-crafted banners, campus standees, and artistic props for awareness rallies and festivals.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_6.12.39_PM__2__910891d9.jpeg',
@@ -1850,7 +1870,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Creatives & Design Wing',
     portfolio:
-      'Visual Design, Event Posters, Banners, Stage Creatives & Institutional Graphics',
+      'Illustrating campaign graphics, appreciation certificates, and expressive visual motifs for community initiatives.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/Gemini_Generated_Image_jkrqn7jkrqn7jkrq_4c1b8469.png',
@@ -1864,7 +1884,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Discipline Wing',
     portfolio:
-      'Volunteer Code of Conduct, Event Orderliness, Attendance Discipline & Crowd Coordination',
+      'Upholding dignified volunteer conduct, punctual batch check-ins, and welcoming guest hospitality at campus events.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-26_at_11.44.25_AM_1b769404.jpeg',
@@ -1877,7 +1897,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Discipline Wing',
     portfolio:
-      'Volunteer Code of Conduct, Event Orderliness, Attendance Discipline & Crowd Coordination',
+      'Coordinating orderly auditorium seating, stage-entry queues, and calm crowd flow during large college gatherings.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_11.31.22_PM_6cd82754.jpeg',
@@ -1891,7 +1911,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Discipline Wing',
     portfolio:
-      'Volunteer Code of Conduct, Event Orderliness, Attendance Discipline & Crowd Coordination',
+      'Ensuring disciplined uniform standards, systematic attendance sign-ins, and attentive group supervision in the field.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_2.38.52_PM_1b0e4062.jpeg',
@@ -1905,7 +1925,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Discipline Wing',
     portfolio:
-      'Volunteer Code of Conduct, Event Orderliness, Attendance Discipline & Crowd Coordination',
+      'Overseeing outdoor rally formations, coastal cleanup safety perimeters, and smooth contingent transit across venues.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_6.24.44_PM_0f77fd92.jpeg',
@@ -1919,7 +1939,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Logistics & Operations Wing',
     portfolio:
-      'Event Logistics, Venue Setup, Resource Management & On-Ground Operational Coordination',
+      'Coordinating end-to-end venue readiness, stage arrangements, and timely equipment setup before every programme.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_11.11.27_PM__1__dc07afe0.jpeg',
@@ -1933,7 +1953,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Logistics & Operations Wing',
     portfolio:
-      'Event Logistics, Venue Setup, Resource Management & On-Ground Operational Coordination',
+      'Managing unit inventory, outreach drive kits, refreshment distribution, and clean post-event wrap-ups.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_11.25.26_PM_5d74b2cd.jpeg',
@@ -1947,7 +1967,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Logistics & Operations Wing',
     portfolio:
-      'Event Logistics, Venue Setup, Resource Management & On-Ground Operational Coordination',
+      'Handling on-ground vendor coordination, banner installations, and rapid troubleshooting during live campus activities.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-27_at_10.19.04_PM__1__de79bee2.jpeg',
@@ -1961,7 +1981,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Logistics & Operations Wing',
     portfolio:
-      'Event Logistics, Venue Setup, Resource Management & On-Ground Operational Coordination',
+      'Planning transport schedules, outdoor drive supplies, and seamless backstage operational support across all wings.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_11.43.50_PM_0be364c0.jpeg',
@@ -1975,7 +1995,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Marketing & PR Wing',
     portfolio:
-      'Public Relations, Campus Promotions, Sponsorship Outreach & External Communications',
+      'Building enthusiastic campus buzz through classroom outreach, peer referrals, and high-turnout event promotions.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-27_at_10.18.19_PM_64610197.jpeg',
@@ -1989,7 +2009,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Marketing & PR Wing',
     portfolio:
-      'Public Relations, Campus Promotions, Sponsorship Outreach & External Communications',
+      'Cultivating external collaborations, NGO touchpoints, and community partnerships for impactful Mumbai drives.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_11.52.33_PM_56f93f89.jpeg',
@@ -2003,7 +2023,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Marketing & PR Wing',
     portfolio:
-      'Public Relations, Campus Promotions, Sponsorship Outreach & External Communications',
+      'Driving sponsor communication, promotional visibility campaigns, and inter-collegiate outreach for flagship showcases.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/Gemini_Generated_Image_u3r679u3r679u3r6_9000869c.png',
@@ -2017,7 +2037,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Marketing & PR Wing',
     portfolio:
-      'Public Relations, Campus Promotions, Sponsorship Outreach & External Communications',
+      'Strengthening public relations, guest reception coordination, and student-body engagement across Aided and Self-Finance streams.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '',
@@ -2031,7 +2051,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Finance Wing',
     portfolio:
-      'Event Budgeting, Expense Tracking, Sponsorship Accounts & Financial Coordination',
+      'Structuring transparent event budgets, resource allocation forecasts, and clean financial summaries for every drive.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_10.51.58_PM_dc5b644f.jpeg',
@@ -2045,7 +2065,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Finance Wing',
     portfolio:
-      'Event Budgeting, Expense Tracking, Sponsorship Accounts & Financial Coordination',
+      'Tracking vendor quotations, procurement cost efficiency, and sponsorship fund utilization with precision.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_9.54.53_AM_33e2a5d8.jpeg',
@@ -2059,7 +2079,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Finance Wing',
     portfolio:
-      'Event Budgeting, Expense Tracking, Sponsorship Accounts & Financial Coordination',
+      'Maintaining organized voucher trails, bill verifications, and timely expense reconciliation after each campus event.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_10.51.38_PM_ff42dd7b.jpeg',
@@ -2073,7 +2093,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Finance Wing',
     portfolio:
-      'Event Budgeting, Expense Tracking, Sponsorship Accounts & Financial Coordination',
+      'Supporting financial planning, transparent ledger documentation, and audit-ready accounts for annual DLLE reviews.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-08_at_11.20.39_PM_954991a0.jpeg',
@@ -2087,7 +2107,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Events Wing',
     portfolio:
-      'Event Planning, Stage Execution, Programme Coordination & On-Campus Activities',
+      'Conceptualizing engaging event formats, minute-to-minute run sheets, and seamless stage execution from opening to finale.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-12_at_12.34.48_PM_b4a5a84b.jpeg',
@@ -2101,7 +2121,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Events Wing',
     portfolio:
-      'Event Planning, Stage Execution, Programme Coordination & On-Campus Activities',
+      'Coordinating participant flow, activity stations, and energetic on-ground programme delivery across college and community venues.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_10.50.48_PM_07ce658a.jpeg',
@@ -2115,7 +2135,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Anchoring Wing',
     portfolio:
-      'Event Hosting, Stage Compering, Programme Scripting & Audience Engagement',
+      'Bringing warmth, poise, and crisp bilingual scripting to formal inaugurations, guest welcomes, and cultural showcases.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_10.50.15_PM_421df4d6.jpeg',
@@ -2129,7 +2149,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Executives',
     streamOrDept: 'Anchoring Wing',
     portfolio:
-      'Event Hosting, Stage Compering, Programme Scripting & Audience Engagement',
+      'Commanding the stage with energetic crowd interaction, smooth segment transitions, and confident live programme hosting.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_1.23.26_PM__1__64f8378a.jpeg',
