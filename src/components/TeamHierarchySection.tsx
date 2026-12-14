@@ -73,6 +73,66 @@ const EXECUTIVE_WING_META: Record<string, { shortLabel: string; description: str
   },
 };
 
+const COUNCIL_SIGNATURE_TITLES: Record<string, string> = {
+  // Student Managers (8)
+  'tm-sm-1': 'Operations & Field Lead',
+  'tm-sm-2': 'Career Projects & Rosters',
+  'tm-sm-3': 'Enrollments & Awareness',
+  'tm-sm-4': 'Community Mobilization',
+  'tm-sm-5': 'Extension Reports & Audits',
+  'tm-sm-6': 'Senior Council & Liaison',
+  'tm-sm-7': 'Sustainability & Drives',
+  'tm-sm-8': 'Outreach & Cultural Lead',
+  // Deputy Student Managers (4)
+  'tm-dsm-2': 'Field Ops & Deployment',
+  'tm-dsm-3': 'Campus Events & Desk',
+  'tm-dsm-4': 'Route & Supply Logistics',
+  'tm-dsm-5': 'Squad Mentor & Workshops',
+  // Documents & Tech Wing
+  'tm-exec-docs-tech': 'Docs & Tech Architect',
+  'tm-exec-puja-pal': 'Archive & Records Lead',
+  'tm-exec-aish-jain': 'Editorial & Minutes Desk',
+  'tm-exec-aayan-koradia': 'Digital & AV Systems',
+  // Social Media Wing
+  'tm-exec-minakshi-shaw': 'Digital Voice & Strategy',
+  'tm-exec-devarsh-mohile': 'Reels & Motion Creator',
+  'tm-exec-sidak-saini': 'Live Stories & Coverage',
+  'tm-exec-teesha-tawde': 'Feed & Grid Curator',
+  // Creatives & Design Wing
+  'tm-exec-krti-nagdev': 'Visual Identity & Posters',
+  'tm-exec-diya-bhansali': 'Layout & Typography',
+  'tm-exec-dhanashree-naik': 'Campus Art & Standees',
+  'tm-exec-shreya-gore': 'Graphics & Illustration',
+  // Discipline Wing
+  'tm-exec-jayti-savaj': 'Protocol & Hospitality',
+  'tm-exec-joydip-mahajan': 'Auditorium & Flow Lead',
+  'tm-exec-vedika-biradar': 'Conduct & Attendance',
+  'tm-exec-mandar-dhuri': 'Field Safety & Transit',
+  // Logistics & Operations Wing
+  'tm-exec-adesh-gaikwad': 'Venue & Stage Readiness',
+  'tm-exec-ketan-solanki': 'Inventory & Drive Kits',
+  'tm-exec-hussain-dhilawala': 'On-Ground Operations',
+  'tm-exec-pranay-umale': 'Backstage & Dispatch',
+  // Marketing & PR Wing
+  'tm-exec-om': 'Campus Buzz & Outreach',
+  'tm-exec-vashu-gupta': 'Partnerships & NGO Desk',
+  'tm-exec-rushil-shetty': 'Sponsorship & Campaigns',
+  'tm-exec-aayush-vasat': 'Public Relations Desk',
+  // Finance Wing
+  'tm-exec-arya': 'Budget & Forecasting',
+  'tm-exec-shaurya-sharma': 'Procurement & Funds',
+  'tm-exec-rohan-udakant': 'Vouchers & Accounts',
+  'tm-exec-harshvi-jain': 'Ledger & Audit Desk',
+  // Events Wing
+  'tm-exec-soham-mantri': 'Showflow & Execution',
+  'tm-exec-omkar-soneone': 'Experience & Stage Ops',
+  // Anchoring Wing
+  'tm-exec-riya-choudhary': 'Stage Host & Scripting',
+  'tm-exec-ajay-yadav': 'Live Compere & Energy',
+  'tm-exec-mariya-ansari': 'Ceremony Voice & Moderation',
+  'tm-exec-kashvi-poojari': 'Dialogue & Audience Flow',
+};
+
 function getWingGridClass(count: number): string {
   if (count === 1) {
     return 'grid grid-cols-1 max-w-[280px] mx-auto gap-5';
@@ -318,12 +378,14 @@ function ArchivalMemberCard({
   member,
   index,
   kicker,
+  subtitle,
   showPortfolio = false,
   onInspectPhoto,
 }: {
   member: TeamMember;
   index: number;
   kicker: string;
+  subtitle?: string;
   showPortfolio?: boolean;
   onInspectPhoto: () => void;
 }) {
@@ -367,12 +429,27 @@ function ArchivalMemberCard({
 
       {/* Warm Crisp Nameplate Beneath Portrait */}
       <div className="flex flex-1 flex-col justify-center px-4 py-4">
-        <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[#8B6B2E] truncate">
-          {kicker}
-        </p>
-        <h4 className="mt-1 font-serif text-[17px] sm:text-lg font-semibold leading-snug text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
+        <div className="flex items-center justify-center gap-2 min-w-0">
+          <span
+            aria-hidden="true"
+            className="h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
+          />
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.13em] text-[#8B6B2E] truncate">
+            {kicker}
+          </p>
+          <span
+            aria-hidden="true"
+            className="h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
+          />
+        </div>
+        <h4 className="mt-1.5 font-serif text-[17px] sm:text-lg font-semibold leading-snug text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
           {member.name}
         </h4>
+        {subtitle && (
+          <p className="mt-0.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#57534E]/80">
+            {subtitle}
+          </p>
+        )}
         {showPortfolio && (
           <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] line-clamp-2">
             {member.portfolio}
@@ -525,8 +602,9 @@ function MemberLightbox({
 
               <div className="mt-5 w-full max-w-2xl text-center px-2">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#E2C174]">
-                  {current.role}
-                  {current.streamOrDept ? ` · ${current.streamOrDept}` : ''}
+                  {COUNCIL_SIGNATURE_TITLES[current.id]
+                    ? `${COUNCIL_SIGNATURE_TITLES[current.id]} · ${current.streamOrDept}`
+                    : `${current.role}${current.streamOrDept ? ` · ${current.streamOrDept}` : ''}`}
                 </p>
                 <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-[#FBF9F5] leading-snug">
                   {current.name}
@@ -844,7 +922,8 @@ export function TeamHierarchySection({
                       key={member.id}
                       member={member}
                       index={idx}
-                      kicker={`S.M. · ${member.streamOrDept}`}
+                      kicker={COUNCIL_SIGNATURE_TITLES[member.id] ?? member.role}
+                      subtitle={member.streamOrDept}
                       onInspectPhoto={() =>
                         setLightboxState({
                           groupTitle: 'Student Managers (S.M.)',
@@ -874,7 +953,8 @@ export function TeamHierarchySection({
                       key={member.id}
                       member={member}
                       index={idx}
-                      kicker={`D.S.M. · ${member.streamOrDept}`}
+                      kicker={COUNCIL_SIGNATURE_TITLES[member.id] ?? member.role}
+                      subtitle={member.streamOrDept}
                       onInspectPhoto={() =>
                         setLightboxState({
                           groupTitle: 'Deputy Student Managers (D.S.M.)',
@@ -1045,7 +1125,9 @@ export function TeamHierarchySection({
                                         key={member.id}
                                         member={member}
                                         index={idx}
-                                        kicker={`S.E. · ${wing.shortLabel}`}
+                                        kicker={
+                                          COUNCIL_SIGNATURE_TITLES[member.id] ?? wing.shortLabel
+                                        }
                                         onInspectPhoto={() =>
                                           setLightboxState({
                                             groupTitle: wing.name,
