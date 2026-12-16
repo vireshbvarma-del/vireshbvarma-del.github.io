@@ -19,12 +19,14 @@ import { DLLE_LOGO, HINDUJA_LOGO } from './HeritageDecor';
 import { sanitizeImageUrl } from '../lib/imageUtils';
 
 type StudioTab = 'atlas' | 'keepsake';
+type AtlasCycle = '2025–26' | '2026–27';
 type CardEdition = 'navy' | 'ivory';
 
 interface MumbaiLandmark {
   id: string;
   order: string;
   eventId: string;
+  relatedEventIds?: string[];
   shortName: string;
   landmarkTitle: string;
   neighbourhood: string;
@@ -72,7 +74,7 @@ const MUMBAI_LANDMARKS: MumbaiLandmark[] = [
     impactMetric: '1,000+ kg Coastal Waste Cleared',
     storyExcerpt:
       'Featured in Aapla Mahanagar press coverage, our Environment Education Project contingent cleared over a tonne of post-Visarjan waste along Shivaji Park coastline.',
-    fallbackImage: '/assets/aistudio/image__9__551ac70c.png',
+    fallbackImage: '/assets/aistudio/image__9__551ac70c.jpg',
     x: 294,
     y: 232,
     labelAlign: 'left',
@@ -108,7 +110,7 @@ const MUMBAI_LANDMARKS: MumbaiLandmark[] = [
     impactMetric: 'Civic Water-Conservation March',
     storyExcerpt:
       'Marching at sunrise along the Worli promenade with banners and chants, Hinduja DLLE students rallied Mumbaikars around rainwater harvesting and coastal stewardship.',
-    fallbackImage: '/assets/aistudio/image_e8c45c98.png',
+    fallbackImage: '/assets/aistudio/image_e8c45c98.jpg',
     x: 238,
     y: 332,
     labelAlign: 'left',
@@ -163,7 +165,7 @@ const MUMBAI_LANDMARKS: MumbaiLandmark[] = [
     impactMetric: 'Digital Portal & Skill India NSDC',
     storyExcerpt:
       'Hinduja College presented its student-engineered DLLE Attendance Portal at the Director’s Office and joined free national-level Skill India & NSDC certification sessions.',
-    fallbackImage: '/assets/aistudio/image__14__17f663a0.png',
+    fallbackImage: '/assets/aistudio/image__14__17f663a0.jpg',
     x: 266,
     y: 556,
     labelAlign: 'left',
@@ -184,6 +186,275 @@ const MUMBAI_LANDMARKS: MumbaiLandmark[] = [
     fallbackImage: '/assets/aistudio/IMG-20261002-WA0024_dc1343a1.jpg',
     x: 306,
     y: 616,
+    labelAlign: 'right',
+  },
+];
+
+const MUMBAI_LANDMARKS_2526: MumbaiLandmark[] = [
+  {
+    id: 'lm25-bhayander',
+    order: '01',
+    eventId: 'ev-2526-17',
+    relatedEventIds: ['ev-2526-08', 'ev-2526-17'],
+    shortName: 'Bhayander (E)',
+    landmarkTitle: 'Suthar Vadi & Indralok Green Drives',
+    neighbourhood: 'Suthar Vadi & Indralok, Bhayander East',
+    coords: '19.2954° N, 72.8664° E',
+    distanceFromCampus: '34 km North · 2 Drives (12 hrs)',
+    date: 'Aug & Oct 2025',
+    impactMetric: 'Tree Plantation & Tree Donation',
+    storyExcerpt:
+      'Two major environmental conservation drives in Mira–Bhayandar (Suthar Vadi & Indralok with Women Care Foundation), planting saplings and inspiring neighbourhood children to nurture urban greenery.',
+    fallbackImage: '/assets/events-2526/tree-donation-drive-1.jpg',
+    x: 342,
+    y: 46,
+    labelAlign: 'left',
+  },
+  {
+    id: 'lm25-kandivali',
+    order: '02',
+    eventId: 'ev-2526-33',
+    relatedEventIds: ['ev-2526-33'],
+    shortName: 'Kandivali',
+    landmarkTitle: 'Atal Bihari Vajpayee Kaushalya Vikas Kendra',
+    neighbourhood: 'Kandivali, North-West Mumbai',
+    coords: '19.2047° N, 72.8511° E',
+    distanceFromCampus: '23 km North · 7 hrs Allotted',
+    date: '12 Jan 2026',
+    impactMetric: 'Skill Advancement Training',
+    storyExcerpt:
+      'Vocational upskilling programme introducing undergraduates to technical certifications, modern workplace tools, and entrepreneurial self-reliance.',
+    fallbackImage: '/assets/events-2526/fttp-college-group.jpg',
+    x: 368,
+    y: 92,
+    labelAlign: 'right',
+  },
+  {
+    id: 'lm25-nesco',
+    order: '03',
+    eventId: 'ev-2526-20',
+    relatedEventIds: ['ev-2526-20'],
+    shortName: 'NESCO, Goregaon',
+    landmarkTitle: 'India Maritime Week 2025 Exhibition',
+    neighbourhood: 'NESCO Exhibition Centre, Goregaon East',
+    coords: '19.1479° N, 72.8545° E',
+    distanceFromCampus: '17 km North · 8 hrs Allotted',
+    date: '29 Oct 2025',
+    impactMetric: 'Blue Economy & Shipping Exposure',
+    storyExcerpt:
+      'Full-day industry exposure visit to India Maritime Week 2025 exploring Maharashtra Maritime Board, shipyard models, Port in Motion, and global DP World logistics pavilions.',
+    fallbackImage: '/assets/events-2526/maritime-week-1.jpg',
+    x: 356,
+    y: 138,
+    labelAlign: 'left',
+  },
+  {
+    id: 'lm25-andheri',
+    order: '04',
+    eventId: 'ev-2526-05',
+    relatedEventIds: ['ev-2526-05', 'ev-2526-07'],
+    shortName: 'Andheri East (AECC)',
+    landmarkTitle: 'AECC Career & Digital Skills Hub',
+    neighbourhood: 'AECC, Andheri East, Mumbai',
+    coords: '19.1136° N, 72.8697° E',
+    distanceFromCampus: '13.5 km North · 2 Workshops (10 hrs)',
+    date: 'Jul & Aug 2025',
+    impactMetric: 'Cybersecurity & Digital Marketing',
+    storyExcerpt:
+      'Hosted two career-readiness workshops equipping Hinduja commerce undergraduates with cyber hygiene, digital brand strategy, analytics, and global education guidance.',
+    fallbackImage: '/assets/events-2526/attention-architecture-2.jpg',
+    x: 392,
+    y: 184,
+    labelAlign: 'right',
+  },
+  {
+    id: 'lm25-ghatkopar',
+    order: '05',
+    eventId: 'ev-2526-38',
+    relatedEventIds: ['ev-2526-38', 'ev-2526-29', 'ev-2526-30'],
+    shortName: 'Ghatkopar',
+    landmarkTitle: 'UDAAN 2026 & KARMA Intercollegiate Fests',
+    neighbourhood: 'R. J. Jhunjhunwala & PVG Colleges, Ghatkopar',
+    coords: '19.0876° N, 72.9096° E',
+    distanceFromCampus: '12.4 km North-East · 3 Events (30 hrs)',
+    date: 'Jan 2026',
+    impactMetric: '3rd Prize Powada & KARMA Honours',
+    storyExcerpt:
+      'Trophy-winning contingent at R. J. Jhunjhunwala College’s UDAAN 2026 (Third Prize in Powada Singing & Consolation in Creative Writing) plus two prize-winning days at PVG College’s KARMA Fest.',
+    fallbackImage: '/assets/events-2526/udaan-2026-powada-trophy.jpg',
+    x: 456,
+    y: 226,
+    labelAlign: 'right',
+  },
+  {
+    id: 'lm25-kalina',
+    order: '06',
+    eventId: 'ev-2526-01',
+    relatedEventIds: ['ev-2526-01'],
+    shortName: 'Kalina Campus',
+    landmarkTitle: 'University of Mumbai SHG Exhibition',
+    neighbourhood: 'Kalina University, Santacruz East',
+    coords: '19.0728° N, 72.8551° E',
+    distanceFromCampus: '9.2 km North · 5 hrs Allotted',
+    date: '03 Jun 2025',
+    impactMetric: 'Grassroots Entrepreneurship Showcase',
+    storyExcerpt:
+      'Opened the 2025–26 DLLE calendar at the University of Mumbai Self Help Group Exhibition in Santacruz, engaging with women-led micro-enterprises and cooperative models.',
+    fallbackImage: '/assets/aistudio/IMG-20261124-WA0177_3d6dfd65.jpg',
+    x: 358,
+    y: 250,
+    labelAlign: 'left',
+  },
+  {
+    id: 'lm25-dadar',
+    order: '07',
+    eventId: 'ev-2526-39',
+    relatedEventIds: ['ev-2526-39', 'ev-2526-40'],
+    shortName: 'Dadar Blind School',
+    landmarkTitle: 'Two-Day Inclusive Teaching Initiative',
+    neighbourhood: 'Dadar Blind School, Central Mumbai',
+    coords: '19.0176° N, 72.8428° E',
+    distanceFromCampus: '2.9 km North-East · 2 Days (10 hrs)',
+    date: '22 Feb & 01 Mar 2026',
+    impactMetric: 'Inclusive Education Mentorship',
+    storyExcerpt:
+      'Over two dedicated teaching days, Hinduja DLLE volunteers conducted personalized tutoring, audio-assisted reading, and interactive learning sessions for visually impaired students.',
+    fallbackImage: '/assets/events-2526/blind-school-teaching-1.jpg',
+    x: 344,
+    y: 310,
+    labelAlign: 'right',
+  },
+  {
+    id: 'lm25-lowerparel',
+    order: '08',
+    eventId: 'ev-2526-28',
+    relatedEventIds: ['ev-2526-28'],
+    shortName: 'Lower Parel',
+    landmarkTitle: 'Christmas Community Celebration',
+    neighbourhood: 'Lower Parel, South-Central Mumbai',
+    coords: '18.9977° N, 72.8300° E',
+    distanceFromCampus: '1.3 km South-East · 3 hrs Allotted',
+    date: '28 Dec 2025',
+    impactMetric: 'Winter Community Fellowship',
+    storyExcerpt:
+      'Year-end Christmas outreach celebration in Lower Parel spreading festive cheer, interactive games, and warm fellowship with local community participants.',
+    fallbackImage: '/assets/events-2526/old-age-home-4.jpg',
+    x: 324,
+    y: 366,
+    labelAlign: 'right',
+  },
+  {
+    id: 'lm25-mahalaxmi',
+    order: '09',
+    eventId: 'ev-2526-19',
+    relatedEventIds: ['ev-2526-19', 'ev-2526-35', 'ev-2526-36'],
+    shortName: 'Mahalaxmi',
+    landmarkTitle: 'Anand Niketan Old Age Home & HUNAR Fest',
+    neighbourhood: 'King George Memorial & Lala Lajpatrai College, Mahalaxmi',
+    coords: '18.9887° N, 72.8232° E',
+    distanceFromCampus: '2.1 km South · 3 Events (14 hrs)',
+    date: 'Oct 2025 & Jan 2026',
+    impactMetric: 'Elder Care & Intercollegiate Stage',
+    storyExcerpt:
+      'Heartfelt intergenerational visit to senior residents at King George Memorial (Anand Niketan) followed by two dynamic days representing Hinduja DLLE at Lala Lajpatrai College’s HUNAR Fest.',
+    fallbackImage: '/assets/events-2526/old-age-home-1.jpg',
+    x: 274,
+    y: 412,
+    labelAlign: 'left',
+  },
+  {
+    id: 'lm25-hinduja',
+    order: '10',
+    eventId: 'ev-2526-06',
+    relatedEventIds: [
+      'ev-2526-02',
+      'ev-2526-04',
+      'ev-2526-06',
+      'ev-2526-10',
+      'ev-2526-13',
+      'ev-2526-15',
+      'ev-2526-22',
+      'ev-2526-23',
+    ],
+    shortName: 'Hinduja College (HQ)',
+    landmarkTitle: 'K.P.B. Hinduja College Campus & Charni Road',
+    neighbourhood: 'Charni Road & Campus Hub, Mumbai',
+    coords: '18.9527° N, 72.8185° E',
+    distanceFromCampus: 'Campus Hub · 8 Programmes (25 hrs)',
+    date: 'Jul – Dec 2025',
+    impactMetric: 'ANMI Rally, NSS Collab & FTTP',
+    storyExcerpt:
+      'Epicentre of 2025–26 campus life — hosting Guru Purnima, Emoji Verse, ANMI Financial Awareness Street Play, Independence Day Rally, Maha Aarti, Dr. Minum Saxena’s FTTP, Attention Architecture, and Mental Health Awareness with NSS.',
+    fallbackImage: '/assets/events-2526/financial-awareness-rally-1.jpg',
+    x: 278,
+    y: 468,
+    labelAlign: 'right',
+    isCampusHub: true,
+  },
+  {
+    id: 'lm25-girgaon',
+    order: '11',
+    eventId: 'ev-2526-14',
+    relatedEventIds: ['ev-2526-14', 'ev-2526-09'],
+    shortName: 'Girgaon Chowpatty',
+    landmarkTitle: 'Independence Day & Post-Visarjan Cleanups',
+    neighbourhood: 'Girgaon Chowpatty, Charni Road',
+    coords: '18.9543° N, 72.8128° E',
+    distanceFromCampus: 'Coastal Front · 2 Cleanups (10 hrs)',
+    date: 'Aug & Sep 2025',
+    impactMetric: '1,000+ kg Cleared · Press Featured',
+    storyExcerpt:
+      'Partnering with Change Is Us (CIU), volunteers cleared over 1,000 kg of post-Ganesh Visarjan and coastal debris along Girgaon Chowpatty, earning press features in Dainik Global Times and Aapla Mahanagar.',
+    fallbackImage: '/assets/events-2526/post-visarjan-cleanup-1.jpg',
+    x: 228,
+    y: 496,
+    labelAlign: 'left',
+  },
+  {
+    id: 'lm25-churchgate',
+    order: '12',
+    eventId: 'ev-2526-21',
+    relatedEventIds: [
+      'ev-2526-21',
+      'ev-2526-31',
+      'ev-2526-34',
+      'ev-2526-03',
+      'ev-2526-12',
+      'ev-2526-25',
+      'ev-2526-32',
+      'ev-2526-37',
+    ],
+    shortName: 'Churchgate & Azad Maidan',
+    landmarkTitle: 'University of Mumbai Ground, Hall & Azad Maidan',
+    neighbourhood: 'Churchgate & Fort University Precinct',
+    coords: '18.9322° N, 72.8264° E',
+    distanceFromCampus: 'South Hub · 8 Programmes (58 hrs)',
+    date: 'Jul 2025 – Jan 2026',
+    impactMetric: 'Vande Mataram 150 Yrs & Parade',
+    storyExcerpt:
+      'Highest-credit 2025–26 corridor spanning University Ground, Conference Hall, and Azad Maidan: FTTP, National Conference (14 hrs), Vande Mataram 150 Years Mass Singing, Value-Based Awareness, Sports Day Parade, Voting Reel, National Youth Day, and Governance Seminar.',
+    fallbackImage: '/assets/events-2526/vande-mataram-150-1.jpg',
+    x: 274,
+    y: 566,
+    labelAlign: 'left',
+  },
+  {
+    id: 'lm25-gateway',
+    order: '13',
+    eventId: 'ev-2526-16',
+    relatedEventIds: ['ev-2526-16'],
+    shortName: 'Gateway of India',
+    landmarkTitle: 'Bhajan Sandhya · Gandhi Jayanti Tribute',
+    neighbourhood: 'Apollo Bandar, Colaba',
+    coords: '18.9220° N, 72.8347° E',
+    distanceFromCampus: 'Southern Tip · 4 hrs Allotted',
+    date: '02 Oct 2025',
+    impactMetric: 'Peace, Ahimsa & Swachhata Pledge',
+    storyExcerpt:
+      'Hinduja College DLLE volunteers gathered beneath Gateway of India on 2 October 2025 for soulful devotional bhajans honoring Mahatma Gandhi and Lal Bahadur Shastri alongside University of Mumbai units.',
+    fallbackImage: '/assets/events-2526/bhajan-sandhya-2025-1.jpg',
+    x: 306,
+    y: 624,
     labelAlign: 'right',
   },
 ];
@@ -305,7 +576,8 @@ export function SpecialShowcaseStudio({
   const [activeTab, setActiveTab] = useState<StudioTab>('atlas');
 
   // Atlas state
-  const [selectedLandmarkIdx, setSelectedLandmarkIdx] = useState<number>(4); // Start on Worli Campus HQ
+  const [atlasCycle, setAtlasCycle] = useState<AtlasCycle>('2025–26');
+  const [selectedLandmarkIdx, setSelectedLandmarkIdx] = useState<number>(9); // Start on Hinduja College HQ (2025–26)
   const [tourPlaying, setTourPlaying] = useState<boolean>(false);
 
   // Keepsake Pass Studio state
@@ -327,12 +599,32 @@ export function SpecialShowcaseStudio({
     active: false,
   });
 
-  const activeLandmark = MUMBAI_LANDMARKS[selectedLandmarkIdx] ?? MUMBAI_LANDMARKS[0];
-  const hubLandmark = MUMBAI_LANDMARKS.find((l) => l.isCampusHub) ?? MUMBAI_LANDMARKS[4];
+  const activeLandmarks =
+    atlasCycle === '2025–26' ? MUMBAI_LANDMARKS_2526 : MUMBAI_LANDMARKS;
+  const safeLandmarkIdx = Math.min(selectedLandmarkIdx, activeLandmarks.length - 1);
+  const activeLandmark = activeLandmarks[safeLandmarkIdx] ?? activeLandmarks[0];
+  const hubLandmark =
+    activeLandmarks.find((l) => l.isCampusHub) ?? activeLandmarks[0];
+
+  const handleCycleChange = (cycle: AtlasCycle) => {
+    setTourPlaying(false);
+    setAtlasCycle(cycle);
+    const list = cycle === '2025–26' ? MUMBAI_LANDMARKS_2526 : MUMBAI_LANDMARKS;
+    const hubIdx = list.findIndex((l) => l.isCampusHub);
+    setSelectedLandmarkIdx(hubIdx >= 0 ? hubIdx : 0);
+  };
 
   const matchedEvent = useMemo(() => {
     return events.find((e) => e.id === activeLandmark.eventId) ?? null;
   }, [events, activeLandmark.eventId]);
+
+  const relatedEvents = useMemo(() => {
+    if (!activeLandmark.relatedEventIds?.length) return [];
+    const byId = new Map(events.map((ev) => [ev.id, ev]));
+    return activeLandmark.relatedEventIds
+      .map((id) => byId.get(id))
+      .filter((ev): ev is EventItem => Boolean(ev));
+  }, [events, activeLandmark.relatedEventIds]);
 
   const activePhotoSrc = sanitizeImageUrl(matchedEvent?.image || activeLandmark.fallbackImage);
 
@@ -340,19 +632,21 @@ export function SpecialShowcaseStudio({
   useEffect(() => {
     if (!tourPlaying || activeTab !== 'atlas') return;
     const timer = window.setInterval(() => {
-      setSelectedLandmarkIdx((prev) => (prev + 1) % MUMBAI_LANDMARKS.length);
+      setSelectedLandmarkIdx((prev) => (prev + 1) % activeLandmarks.length);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [tourPlaying, activeTab]);
+  }, [tourPlaying, activeTab, activeLandmarks.length]);
 
   const goPrevLandmark = () => {
     setTourPlaying(false);
-    setSelectedLandmarkIdx((prev) => (prev - 1 + MUMBAI_LANDMARKS.length) % MUMBAI_LANDMARKS.length);
+    setSelectedLandmarkIdx(
+      (prev) => (prev - 1 + activeLandmarks.length) % activeLandmarks.length
+    );
   };
 
   const goNextLandmark = () => {
     setTourPlaying(false);
-    setSelectedLandmarkIdx((prev) => (prev + 1) % MUMBAI_LANDMARKS.length);
+    setSelectedLandmarkIdx((prev) => (prev + 1) % activeLandmarks.length);
   };
 
   // Build smooth curved Bezier route from Worli Campus Hub to selected Mumbai landmark
@@ -641,8 +935,8 @@ export function SpecialShowcaseStudio({
               Mumbai Impact Atlas &amp; Volunteer Keepsake Studio
             </h2>
             <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] leading-relaxed">
-              Trace every real Mumbai landmark touched by K.P.B. Hinduja College DLLE from Kalina
-              to Gateway of India — or mint your own 3D gold-foil Digital DLLE Keepsake Card to
+              Trace every real Mumbai landmark touched by K.P.B. Hinduja College DLLE from Bhayander
+              &amp; Kalina to Gateway of India — or mint your own 3D gold-foil Digital DLLE Keepsake Card to
               download and share.
             </p>
           </div>
@@ -651,14 +945,14 @@ export function SpecialShowcaseStudio({
           <div
             role="tablist"
             aria-label="Choose interactive DLLE studio experience"
-            className="inline-flex self-start lg:self-auto items-center gap-1 rounded-xl border border-[#0F1E36]/14 bg-white p-1.5 shadow-[0_4px_16px_-10px_rgba(15,30,54,0.14)]"
+            className="flex w-full sm:w-auto sm:inline-flex max-w-full self-start lg:self-auto items-center gap-1 rounded-xl border border-[#0F1E36]/14 bg-white p-1.5 shadow-[0_4px_16px_-10px_rgba(15,30,54,0.14)]"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'atlas'}
               onClick={() => setActiveTab('atlas')}
-              className={`relative inline-flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`relative flex-1 sm:flex-initial inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 activeTab === 'atlas' ? 'text-[#FBF9F5]' : 'text-[#57534E] hover:text-[#0F1E36]'
               }`}
             >
@@ -670,8 +964,9 @@ export function SpecialShowcaseStudio({
                   aria-hidden="true"
                 />
               )}
-              <Compass className="relative z-10 h-4 w-4 text-[#D4AF60]" aria-hidden="true" />
-              <span className="relative z-10">Mumbai Impact Atlas</span>
+              <Compass className="relative z-10 h-4 w-4 text-[#D4AF60] shrink-0" aria-hidden="true" />
+              <span className="relative z-10 sm:hidden">Impact Atlas</span>
+              <span className="relative z-10 hidden sm:inline">Mumbai Impact Atlas</span>
             </button>
 
             <button
@@ -682,7 +977,7 @@ export function SpecialShowcaseStudio({
                 setTourPlaying(false);
                 setActiveTab('keepsake');
               }}
-              className={`relative inline-flex min-h-[42px] items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`relative flex-1 sm:flex-initial inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 activeTab === 'keepsake' ? 'text-[#FBF9F5]' : 'text-[#57534E] hover:text-[#0F1E36]'
               }`}
             >
@@ -694,8 +989,9 @@ export function SpecialShowcaseStudio({
                   aria-hidden="true"
                 />
               )}
-              <Award className="relative z-10 h-4 w-4 text-[#D4AF60]" aria-hidden="true" />
-              <span className="relative z-10">Digital Keepsake Card</span>
+              <Award className="relative z-10 h-4 w-4 text-[#D4AF60] shrink-0" aria-hidden="true" />
+              <span className="relative z-10 sm:hidden">Keepsake Card</span>
+              <span className="relative z-10 hidden sm:inline">Digital Keepsake Card</span>
             </button>
           </div>
         </div>
@@ -715,20 +1011,50 @@ export function SpecialShowcaseStudio({
                 {/* LEFT: Bespoke Cartographic Map of Mumbai Coastline & Landmarks */}
                 <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-[#D4AF60]/35 bg-[#071122] text-[#FBF9F5] shadow-[0_20px_50px_-24px_rgba(7,17,34,0.75)]">
                   {/* Chart Header Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF60]/20 bg-[#0A172D]/90 px-5 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF60]/20 bg-[#0A172D]/90 px-4 sm:px-5 py-3.5">
                     <div>
                       <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.15em] text-[#E2C174]">
-                        Archival Mumbai Civic Corridor · 18.92° N – 19.07° N
+                        {atlasCycle === '2025–26'
+                          ? '2025–26 Mumbai & MMR Footprint · 18.92° N – 19.30° N'
+                          : '2026–27 Mumbai Civic Corridor · 18.92° N – 19.07° N'}
                       </p>
                       <p className="mt-0.5 text-xs text-[#FBF9F5]/72">
-                        Tap any gold landmark pin to inspect Hinduja DLLE&apos;s on-ground footprint
+                        {atlasCycle === '2025–26'
+                          ? '13 physical venues from Bhayander (E) to Gateway of India · + 7 Online sessions'
+                          : 'Tap any gold landmark pin to inspect Hinduja DLLE’s on-ground footprint'}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Academic Year Map Switcher */}
+                      <div
+                        role="tablist"
+                        aria-label="Select Mumbai Impact Atlas academic cycle"
+                        className="inline-flex items-center rounded-lg border border-[#D4AF60]/30 bg-[#060E1C]/80 p-0.5"
+                      >
+                        {(['2025–26', '2026–27'] as const).map((cycle) => {
+                          const isCurrent = atlasCycle === cycle;
+                          return (
+                            <button
+                              key={cycle}
+                              type="button"
+                              role="tab"
+                              aria-selected={isCurrent}
+                              onClick={() => handleCycleChange(cycle)}
+                              className={`min-h-[34px] rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                                isCurrent
+                                  ? 'bg-[#D4AF60] text-[#0F1E36]'
+                                  : 'text-[#FBF9F5]/75 hover:text-[#FBF9F5]'
+                              }`}
+                            >
+                              {cycle}
+                            </button>
+                          );
+                        })}
+                      </div>
                       <button
                         type="button"
                         onClick={() => setTourPlaying((prev) => !prev)}
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           tourPlaying
                             ? 'border-[#E2C174] bg-[#D4AF60] text-[#0F1E36]'
                             : 'border-[#D4AF60]/40 bg-white/[0.06] text-[#FBF9F5] hover:border-[#E2C174] hover:bg-white/[0.12]'
@@ -737,7 +1063,7 @@ export function SpecialShowcaseStudio({
                         {tourPlaying ? (
                           <>
                             <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Pause Tour</span>
+                            <span>Pause</span>
                           </>
                         ) : (
                           <>
@@ -755,7 +1081,7 @@ export function SpecialShowcaseStudio({
                       viewBox="0 0 640 700"
                       className="h-full max-h-[540px] w-full select-none"
                       role="img"
-                      aria-label="Interactive cartographic map of Mumbai showing eight K.P.B. Hinduja College DLLE community drive landmarks from Kalina to Gateway of India"
+                      aria-label={`Interactive cartographic map of Mumbai showing ${activeLandmarks.length} K.P.B. Hinduja College DLLE ${atlasCycle} event landmarks`}
                     >
                       <defs>
                         <radialGradient id="atlasHubGlow" cx="50%" cy="50%" r="50%">
@@ -889,8 +1215,8 @@ export function SpecialShowcaseStudio({
                         </text>
                       </g>
 
-                      {/* Faint Static Network Rays from Worli Campus Hub */}
-                      {MUMBAI_LANDMARKS.filter((l) => !l.isCampusHub).map((lm) => (
+                      {/* Faint Static Network Rays from Campus Hub */}
+                      {activeLandmarks.filter((l) => !l.isCampusHub).map((lm) => (
                         <line
                           key={`ray-${lm.id}`}
                           x1={hubLandmark.x}
@@ -902,7 +1228,7 @@ export function SpecialShowcaseStudio({
                         />
                       ))}
 
-                      {/* Animated Golden Route Arc from Worli Campus to Active Landmark */}
+                      {/* Animated Golden Route Arc from Campus Hub to Active Landmark */}
                       {routeArcPath && (
                         <motion.path
                           key={`route-${activeLandmark.id}`}
@@ -917,12 +1243,12 @@ export function SpecialShowcaseStudio({
                         />
                       )}
 
-                      {/* Worli Campus Ambient Halo */}
+                      {/* Campus Hub Ambient Halo */}
                       <circle cx={hubLandmark.x} cy={hubLandmark.y} r="36" fill="url(#atlasHubGlow)" />
 
                       {/* Interactive Landmark Nodes */}
-                      {MUMBAI_LANDMARKS.map((lm, idx) => {
-                        const isSelected = idx === selectedLandmarkIdx;
+                      {activeLandmarks.map((lm, idx) => {
+                        const isSelected = idx === safeLandmarkIdx;
                         const labelX = lm.labelAlign === 'left' ? lm.x - 16 : lm.x + 16;
                         const textAnchor = lm.labelAlign === 'left' ? 'end' : 'start';
 
@@ -988,8 +1314,11 @@ export function SpecialShowcaseStudio({
                               x={labelX}
                               y={lm.y + 4}
                               textAnchor={textAnchor}
-                              fill={isSelected ? '#FBF9F5' : 'rgba(251,249,245,0.72)'}
-                              fontSize={isSelected ? '12.5' : '11'}
+                              fill={isSelected ? '#FBF9F5' : 'rgba(251,249,245,0.82)'}
+                              stroke="#071122"
+                              strokeWidth="4"
+                              paintOrder="stroke"
+                              fontSize={isSelected ? '14' : '12.5'}
                               fontWeight={isSelected ? '700' : '500'}
                               fontFamily='"Plus Jakarta Sans", system-ui, sans-serif'
                             >
@@ -1002,9 +1331,9 @@ export function SpecialShowcaseStudio({
                   </div>
 
                   {/* Chart Footer Playback Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D4AF60]/20 bg-[#0A172D]/90 px-5 py-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D4AF60]/20 bg-[#0A172D]/90 px-4 sm:px-5 py-3 text-xs">
                     <p className="font-mono text-[11px] text-[#E2C174] tabular-nums">
-                      Stop {activeLandmark.order} / {String(MUMBAI_LANDMARKS.length).padStart(2, '0')} ·{' '}
+                      Stop {activeLandmark.order} / {String(activeLandmarks.length).padStart(2, '0')} ·{' '}
                       <span className="text-[#FBF9F5]/80">{activeLandmark.distanceFromCampus}</span>
                     </p>
                     <div className="flex items-center gap-1.5">
@@ -1012,7 +1341,7 @@ export function SpecialShowcaseStudio({
                         type="button"
                         onClick={goPrevLandmark}
                         aria-label="Previous Mumbai landmark"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
+                        className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1020,7 +1349,7 @@ export function SpecialShowcaseStudio({
                         type="button"
                         onClick={goNextLandmark}
                         aria-label="Next Mumbai landmark"
-                        className="flex h-8 w-8 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
+                        className="flex h-10 w-10 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1069,7 +1398,7 @@ export function SpecialShowcaseStudio({
                       <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                         <div>
                           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B6B2E]">
-                            Stop {activeLandmark.order} · {activeLandmark.impactMetric}
+                            {atlasCycle} · Stop {activeLandmark.order} · {activeLandmark.impactMetric}
                           </p>
                           <h3 className="mt-2 font-serif text-2xl sm:text-[26px] font-semibold leading-snug text-[#0F1E36]">
                             {activeLandmark.landmarkTitle}
@@ -1081,6 +1410,28 @@ export function SpecialShowcaseStudio({
                           <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-[#44403C]">
                             {activeLandmark.storyExcerpt}
                           </p>
+
+                          {/* Clickable List of Events at this Location (2025–26 multi-event venues) */}
+                          {relatedEvents.length > 1 && (
+                            <div className="mt-4 border-t border-[#0F1E36]/10 pt-3.5">
+                              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8B6B2E]">
+                                {relatedEvents.length} Events Mapped at this Location
+                              </p>
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {relatedEvents.map((ev) => (
+                                  <button
+                                    key={ev.id}
+                                    type="button"
+                                    onClick={() => onOpenEvent(ev)}
+                                    className="inline-flex items-center gap-1 rounded-md border border-[#0F1E36]/14 bg-[#FBF9F5] px-2.5 py-1 text-[11.5px] font-medium text-[#0F1E36] hover:border-[#8B6B2E]/70 hover:bg-[#0F1E36] hover:text-[#FBF9F5] transition-colors cursor-pointer text-left"
+                                  >
+                                    <span className="truncate max-w-[210px]">{ev.title}</span>
+                                    <ArrowUpRight className="h-3 w-3 text-[#8B6B2E] shrink-0" aria-hidden="true" />
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div className="mt-6 pt-5 border-t border-[#0F1E36]/10 flex flex-wrap items-center justify-between gap-3">
@@ -1116,10 +1467,16 @@ export function SpecialShowcaseStudio({
                 </div>
               </div>
 
-              {/* Quick 8-Landmark Strip Below Atlas */}
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-                {MUMBAI_LANDMARKS.map((lm, idx) => {
-                  const active = idx === selectedLandmarkIdx;
+              {/* Quick Landmark Strip Below Atlas */}
+              <div
+                className={`mt-5 grid gap-2 ${
+                  atlasCycle === '2025–26'
+                    ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+                    : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-8'
+                }`}
+              >
+                {activeLandmarks.map((lm, idx) => {
+                  const active = idx === safeLandmarkIdx;
                   return (
                     <button
                       key={`strip-${lm.id}`}
@@ -1157,7 +1514,7 @@ export function SpecialShowcaseStudio({
               className="mt-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
             >
               {/* LEFT: Personalization Desk */}
-              <div className="lg:col-span-5 rounded-2xl border border-[#0F1E36]/14 bg-white p-6 sm:p-7 shadow-[0_12px_30px_-18px_rgba(15,30,54,0.16)]">
+              <div className="lg:col-span-5 rounded-2xl border border-[#0F1E36]/14 bg-white p-5 sm:p-7 shadow-[0_12px_30px_-18px_rgba(15,30,54,0.16)]">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B6B2E]">
@@ -1177,7 +1534,7 @@ export function SpecialShowcaseStudio({
                       setEdition('navy');
                     }}
                     aria-label="Reset keepsake card fields"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#0F1E36]/14 text-[#57534E] hover:border-[#8B6B2E]/50 hover:text-[#0F1E36] transition-colors cursor-pointer"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#0F1E36]/14 text-[#57534E] hover:border-[#8B6B2E]/50 hover:text-[#0F1E36] transition-colors cursor-pointer"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -1216,7 +1573,7 @@ export function SpecialShowcaseStudio({
                             key={option}
                             type="button"
                             onClick={() => setStream(option)}
-                            className={`min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                            className={`min-h-[38px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                               active
                                 ? 'border-[#0F1E36] bg-[#0F1E36] text-[#FBF9F5]'
                                 : 'border-[#0F1E36]/14 bg-[#FBF9F5] text-[#57534E] hover:border-[#8B6B2E]/55 hover:text-[#0F1E36]'
@@ -1312,9 +1669,9 @@ export function SpecialShowcaseStudio({
 
               {/* RIGHT: Live Interactive 3D Tilt Gold-Foil Card Stage */}
               <div className="lg:col-span-7 flex flex-col items-center">
-                <div className="w-full rounded-2xl border border-[#0F1E36]/12 bg-gradient-to-b from-[#EDE6DA]/70 via-[#F5F0E6] to-[#EAE2D3]/80 p-5 sm:p-10">
-                  <p className="mb-4 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B6B2E]">
-                    Interactive 3D Foil Preview · Move cursor across card
+                <div className="w-full rounded-2xl border border-[#0F1E36]/12 bg-gradient-to-b from-[#EDE6DA]/70 via-[#F5F0E6] to-[#EAE2D3]/80 p-3.5 sm:p-10">
+                  <p className="mb-4 text-center font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#8B6B2E]">
+                    Interactive 3D Foil Preview · Move cursor or tap card
                   </p>
 
                   {/* 3D Perspective Card Wrapper */}
@@ -1329,7 +1686,7 @@ export function SpecialShowcaseStudio({
                           ? 'transform 80ms linear'
                           : 'transform 450ms cubic-bezier(0.16, 1, 0.3, 1)',
                       }}
-                      className={`relative overflow-hidden rounded-2xl border p-5 sm:p-7 shadow-[0_28px_60px_-24px_rgba(10,20,38,0.65)] ${
+                      className={`relative overflow-hidden rounded-2xl border p-3.5 sm:p-7 shadow-[0_28px_60px_-24px_rgba(10,20,38,0.65)] ${
                         edition === 'navy'
                           ? 'border-[#D4AF60]/55 bg-gradient-to-br from-[#0E1E38] via-[#091529] to-[#060E1D] text-[#FBF9F5]'
                           : 'border-[#8B6B2E]/45 bg-gradient-to-br from-[#FDFBF7] via-[#F6F0E4] to-[#ECE2D0] text-[#0F1E36]'
@@ -1351,7 +1708,7 @@ export function SpecialShowcaseStudio({
 
                       {/* Inner Archival Hairline Frame */}
                       <div
-                        className={`relative rounded-xl border p-4 sm:p-5 ${
+                        className={`relative rounded-xl border p-3.5 sm:p-5 ${
                           edition === 'navy'
                             ? 'border-[#D4AF60]/30'
                             : 'border-[#0F1E36]/14'
@@ -1431,10 +1788,10 @@ export function SpecialShowcaseStudio({
                         </div>
 
                         {/* Bottom Serial & Motto */}
-                        <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-t pt-3 border-current/12">
-                          <div>
+                        <div className="mt-4 flex flex-wrap items-end justify-between gap-2.5 border-t pt-3 border-current/12">
+                          <div className="min-w-0">
                             <p
-                              className={`font-mono text-[9.5px] sm:text-[10px] font-semibold tracking-[0.12em] ${
+                              className={`font-mono text-[9.5px] sm:text-[10px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] ${
                                 edition === 'navy' ? 'text-[#E2C174]' : 'text-[#8B6B2E]'
                               }`}
                             >
@@ -1448,7 +1805,7 @@ export function SpecialShowcaseStudio({
                               Worli Campus, Mumbai · NAAC A+ (3.59)
                             </p>
                           </div>
-                          <div className="text-right font-mono tabular-nums">
+                          <div className="text-left sm:text-right font-mono tabular-nums">
                             <p
                               className={`text-[9px] uppercase tracking-[0.14em] ${
                                 edition === 'navy' ? 'text-[#E2C174]/85' : 'text-[#8B6B2E]'

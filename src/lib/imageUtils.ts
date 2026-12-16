@@ -10,8 +10,28 @@ const ALLOWED_UPLOAD_MIME_TYPES = new Set([
 ]);
 
 const SAFE_LOCAL_ASSET_PATTERN =
-  /^\/(src\/assets\/images|assets\/aistudio)\/(?!.*\.\.)[a-zA-Z0-9._\-]+\.(jpg|jpeg|png|webp)$/i;
+  /^\/(src\/assets\/images|assets\/aistudio|assets\/events-2526)\/(?!.*\.\.)[a-zA-Z0-9._\-]+\.(jpg|jpeg|png|webp)$/i;
 const SAFE_DATA_IMAGE_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+const OPTIMIZED_PNG_TO_JPG_BASES = new Set([
+  'Gemini_Generated_Image_jkrqn7jkrqn7jkrq_4c1b8469.png',
+  'image__10__3c3294d2.png',
+  'image__11__25742bc5.png',
+  'image__12__f81e1e55.png',
+  'image__13__ea939bd8.png',
+  'image__14__17f663a0.png',
+  'image__1__422c14e3.png',
+  'image_29b2c46a.png',
+  'image__2__fb3cf51c.png',
+  'image__3__d52aac41.png',
+  'image_5196e710.png',
+  'image__5__8564e745.png',
+  'image__6__ee4924bc.png',
+  'image__7__36d61945.png',
+  'image__8__6ca7791a.png',
+  'image__9__551ac70c.png',
+  'image_e8c45c98.png',
+]);
 
 /**
  * Checks whether a hostname resolves to loopback, link-local, or RFC1918 private networks.
@@ -54,6 +74,12 @@ export function sanitizeImageUrl(value?: string | null): string | undefined {
   if (!trimmed || trimmed.length > MAX_IMAGE_DATA_URL_LENGTH) return undefined;
 
   if (SAFE_LOCAL_ASSET_PATTERN.test(trimmed)) {
+    if (trimmed.startsWith('/assets/aistudio/') && trimmed.endsWith('.png')) {
+      const baseName = trimmed.slice('/assets/aistudio/'.length);
+      if (OPTIMIZED_PNG_TO_JPG_BASES.has(baseName)) {
+        return `/assets/aistudio/${baseName.replace(/\.png$/i, '.jpg')}`;
+      }
+    }
     return trimmed;
   }
 

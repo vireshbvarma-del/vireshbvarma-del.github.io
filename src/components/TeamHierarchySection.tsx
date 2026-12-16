@@ -12,6 +12,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import { OFFICIAL_DLLE_EMAIL, TEAM_MEMBERS, TeamGroup, TeamMember } from '../data/dlleData';
 import { sanitizeImageUrl } from '../lib/imageUtils';
+import { ProtectedPortrait } from './ProtectedPortrait';
 
 type HierarchyFilter = 'All' | TeamGroup;
 
@@ -126,6 +127,7 @@ const COUNCIL_SIGNATURE_TITLES: Record<string, string> = {
   // Events Wing
   'tm-exec-soham-mantri': 'Showflow & Execution',
   'tm-exec-omkar-soneone': 'Experience & Stage Ops',
+  'tm-exec-araya-pednekar': 'Programme & Event Curation',
   // Anchoring Wing
   'tm-exec-riya-choudhary': 'Stage Host & Scripting',
   'tm-exec-ajay-yadav': 'Live Compere & Energy',
@@ -138,12 +140,12 @@ function getWingGridClass(count: number): string {
     return 'grid grid-cols-1 max-w-[280px] mx-auto gap-5';
   }
   if (count === 2) {
-    return 'grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-6';
+    return 'grid grid-cols-2 max-w-2xl mx-auto gap-3 sm:gap-6';
   }
   if (count === 3) {
-    return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto gap-5 sm:gap-6';
+    return 'grid grid-cols-2 lg:grid-cols-3 max-w-5xl mx-auto gap-3 sm:gap-6';
   }
-  return 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6';
+  return 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6';
 }
 
 interface TeamHierarchySectionProps {
@@ -205,7 +207,8 @@ function FullPortraitFrame({
 
   return (
     <div
-      className={`relative w-full overflow-hidden ${aspectClass} ${
+      onContextMenu={(e) => e.preventDefault()}
+      className={`protected-portrait-surface relative w-full overflow-hidden select-none ${aspectClass} ${
         tone === 'navy' ? 'bg-[#0B172C]' : 'bg-[#F3EEE4]'
       }`}
     >
@@ -214,6 +217,7 @@ function FullPortraitFrame({
         src={safeSrc}
         alt=""
         aria-hidden="true"
+        draggable={false}
         referrerPolicy="no-referrer"
         loading="lazy"
         decoding="async"
@@ -225,16 +229,16 @@ function FullPortraitFrame({
           tone === 'navy' ? 'bg-[#081224]/35' : 'bg-[#FBF9F5]/30'
         }`}
       />
-      {/* Crisp 100% Uncropped Full-Size Portrait */}
-      <img
-        src={safeSrc}
-        alt={alt}
-        referrerPolicy="no-referrer"
-        loading="lazy"
-        decoding="async"
-        onError={() => setFailed(true)}
-        className="relative z-10 h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-      />
+      {/* Protected Uncropped Full-Size Portrait (Canvas Watermark + Anti-Moiré + Privacy Shield) */}
+      <div className="relative z-10 h-full w-full">
+        <ProtectedPortrait
+          src={safeSrc}
+          alt={alt}
+          tone={tone}
+          lazy
+          onError={() => setFailed(true)}
+        />
+      </div>
     </div>
   );
 }
@@ -353,17 +357,17 @@ function RegalLeadershipCard({
           <button
             type="button"
             onClick={() => onCopyEmail(member.id, member.email)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[11px] text-[#E8C97E] hover:border-[#D4AF60]/65 hover:bg-white/[0.12] transition-colors cursor-pointer"
+            className="inline-flex min-h-[40px] max-w-full items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-1.5 font-mono text-[11px] text-[#E8C97E] hover:border-[#D4AF60]/65 hover:bg-white/[0.12] transition-colors cursor-pointer"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Email Copied</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{member.email}</span>
+                <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{member.email}</span>
               </>
             )}
           </button>
@@ -428,30 +432,30 @@ function ArchivalMemberCard({
       </div>
 
       {/* Warm Crisp Nameplate Beneath Portrait */}
-      <div className="flex flex-1 flex-col justify-center px-4 py-4">
-        <div className="flex items-center justify-center gap-2 min-w-0">
+      <div className="flex flex-1 flex-col justify-center px-2.5 py-3 sm:px-4 sm:py-4">
+        <div className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-0">
           <span
             aria-hidden="true"
-            className="h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
+            className="hidden sm:block h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
           />
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.13em] text-[#8B6B2E] truncate">
+          <p className="font-mono text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.13em] text-[#8B6B2E] truncate">
             {kicker}
           </p>
           <span
             aria-hidden="true"
-            className="h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
+            className="hidden sm:block h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
           />
         </div>
-        <h4 className="mt-1.5 font-serif text-[17px] sm:text-lg font-semibold leading-snug text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
+        <h4 className="mt-1 sm:mt-1.5 font-serif text-[14.5px] sm:text-lg font-semibold leading-snug text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
           {member.name}
         </h4>
         {subtitle && (
-          <p className="mt-0.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#57534E]/80">
+          <p className="mt-0.5 font-mono text-[9.5px] sm:text-[10.5px] font-medium uppercase tracking-[0.09em] sm:tracking-[0.12em] text-[#57534E]/80 truncate">
             {subtitle}
           </p>
         )}
         {showPortfolio && (
-          <p className="mt-1.5 text-xs leading-relaxed text-[#57534E] line-clamp-2">
+          <p className="mt-1.5 hidden sm:line-clamp-2 text-xs leading-relaxed text-[#57534E]">
             {member.portfolio}
           </p>
         )}
@@ -549,7 +553,7 @@ function MemberLightbox({
           type="button"
           onClick={onClose}
           aria-label="Close portrait viewer"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer shrink-0"
+          className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer shrink-0"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -586,12 +590,14 @@ function MemberLightbox({
               <div className="inline-flex max-w-full rounded-xl bg-[#FBF9F5] p-2 sm:p-2.5 border border-[#D4AF60]/45 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.85)]">
                 <div className="overflow-hidden rounded-lg bg-[#0A1426] flex items-center justify-center">
                   {safeSrc ? (
-                    <img
-                      src={safeSrc}
-                      alt={current.name}
-                      referrerPolicy="no-referrer"
-                      className="block max-h-[54dvh] sm:max-h-[60dvh] max-w-[84vw] sm:max-w-[680px] w-auto h-auto object-contain"
-                    />
+                    <div className="h-[52dvh] sm:h-[58dvh] w-[80vw] sm:w-[480px] max-w-[680px]">
+                      <ProtectedPortrait
+                        src={safeSrc}
+                        alt={current.name}
+                        tone="navy"
+                        lazy={false}
+                      />
+                    </div>
                   ) : (
                     <div className="flex h-64 w-64 items-center justify-center font-serif text-3xl font-semibold text-[#E2C174]">
                       {current.initials}
@@ -617,17 +623,17 @@ function MemberLightbox({
                   <button
                     type="button"
                     onClick={() => onCopyEmail(current.id, current.email)}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[11px] text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
+                    className="inline-flex min-h-[38px] max-w-full items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-[11px] text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#E2C174]" aria-hidden="true" />
+                        <Check className="h-3.5 w-3.5 text-[#E2C174] shrink-0" aria-hidden="true" />
                         <span>Email Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-[#E2C174]" aria-hidden="true" />
-                        <span>{current.email}</span>
+                        <Copy className="h-3.5 w-3.5 text-[#E2C174] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{current.email}</span>
                       </>
                     )}
                   </button>
@@ -885,7 +891,7 @@ export function TeamHierarchySection({
                   subtitle="Aided & Self-Finance faculty coordinators mentoring extension projects and field audits."
                   count={tiers.faculty.length}
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 items-stretch">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
                   {tiers.faculty.map((member, idx) => (
                     <ArchivalMemberCard
                       key={member.id}
@@ -916,7 +922,7 @@ export function TeamHierarchySection({
                   subtitle="Senior student leaders overseeing volunteer cohorts, training programmes, and festival contingents."
                   count={tiers.studentManagers.length}
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 items-stretch">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
                   {tiers.studentManagers.map((member, idx) => (
                     <ArchivalMemberCard
                       key={member.id}
@@ -947,7 +953,7 @@ export function TeamHierarchySection({
                   subtitle="Field execution, batch coordination, attendance discipline, and community drive operations."
                   count={tiers.deputyManagers.length}
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 items-stretch">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
                   {tiers.deputyManagers.map((member, idx) => (
                     <ArchivalMemberCard
                       key={member.id}
@@ -1171,10 +1177,10 @@ export function TeamHierarchySection({
           <button
             type="button"
             onClick={() => onCopyEmail('dlle-team-desk', OFFICIAL_DLLE_EMAIL)}
-            className="inline-flex min-h-[40px] items-center justify-between sm:justify-center gap-2.5 rounded-lg border border-[#0F1E36]/15 bg-white px-4 py-2 font-mono text-xs font-medium text-[#0F1E36] hover:border-[#8B6B2E]/65 hover:bg-[#FBF9F5] transition-colors cursor-pointer shrink-0"
+            className="inline-flex min-h-[44px] w-full sm:w-auto max-w-full items-center justify-between sm:justify-center gap-2.5 rounded-lg border border-[#0F1E36]/15 bg-white px-4 py-2 font-mono text-xs font-medium text-[#0F1E36] hover:border-[#8B6B2E]/65 hover:bg-[#FBF9F5] transition-colors cursor-pointer shrink-0"
           >
-            <span>{OFFICIAL_DLLE_EMAIL}</span>
-            <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#8B6B2E]">
+            <span className="truncate">{OFFICIAL_DLLE_EMAIL}</span>
+            <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#8B6B2E] shrink-0">
               {deskCopied ? (
                 <>
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />

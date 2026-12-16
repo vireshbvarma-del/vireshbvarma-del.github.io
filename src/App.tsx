@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Clock,
   Images,
   LayoutGrid,
@@ -15,7 +16,13 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import {
   ACHIEVEMENTS,
   AchievementItem,
@@ -60,6 +67,7 @@ import {
 import { CircularScrollMedallion } from './components/FuturisticEffects';
 import { FeaturedEventCarousel } from './components/FeaturedEventCarousel';
 import {
+  EventArchiveLedger,
   EventPulseSummaryCard,
   EventTimelineView,
 } from './components/EventsChronicleEnhancements';
@@ -73,6 +81,7 @@ import { SpecialShowcaseStudio } from './components/SpecialShowcaseStudio';
 import { PrivacyPage } from './components/PrivacyPage';
 
 type NoticeFilter = 'All' | NoticeCategory;
+type EventCycle = '2026–27' | '2025–26' | 'All';
 type EventFilter = 'All' | 'Upcoming' | 'Completed' | EventCategory;
 type AchievementYearFilter = 'All' | '2026–27' | '2025–26' | '2024–25' | '2023–24';
 type GalleryFilter = 'All' | GalleryItem['category'];
@@ -83,6 +92,7 @@ const EVENT_CATEGORIES: EventCategory[] = [
   'Workshop',
   'Udaan Festival',
   'Sustainability',
+  'Entrepreneurship',
 ];
 const EVENT_FILTERS: EventFilter[] = [
   'All',
@@ -91,8 +101,46 @@ const EVENT_FILTERS: EventFilter[] = [
   'Community',
   'Workshop',
   'Sustainability',
+  'Udaan Festival',
   'Entrepreneurship',
 ];
+
+function getEventAcademicYear(ev: EventItem): '2026–27' | '2025–26' {
+  if (ev.academicYear) return ev.academicYear;
+  if (ev.id.startsWith('ev-2526-') || ev.projectCode.startsWith('DLLE-2526-')) {
+    return '2025–26';
+  }
+  return '2026–27';
+}
+
+function getVenueGroupLabel(venue: string): string {
+  const trimmed = venue.trim();
+  if (!trimmed) return 'Campus & Mumbai';
+  if (/hinduja\s+college/i.test(trimmed)) return 'K.P.B. Hinduja College, Worli';
+  if (/^online\b/i.test(trimmed)) return 'Online (Meet & Forms)';
+  if (/kalina|vidyanagari/i.test(trimmed)) return 'Kalina Campus, University of Mumbai';
+  if (/university.*ground/i.test(trimmed)) return 'University Ground, Churchgate';
+  if (/university\s+of\s+mumbai|university\s+conference\s+hall|v\.v\.\s*bhavan/i.test(trimmed)) {
+    return 'University of Mumbai, Churchgate';
+  }
+  if (/dadar\s+blind\s+school|kamla\s+mehta.*blind/i.test(trimmed)) return 'Dadar Blind School';
+  if (/girgaon\s+chowpat/i.test(trimmed)) return 'Girgaon Chowpatty';
+  if (/dadar\s+chowpat/i.test(trimmed)) return 'Dadar Chowpatty Beach';
+  if (/gateway\s+of\s+india/i.test(trimmed)) return 'Gateway of India, Colaba';
+  if (/aecc/i.test(trimmed)) return 'AECC, Andheri East';
+  if (/pune\s+vidyarthi/i.test(trimmed)) return 'Pune Vidyarthi Griha College';
+  if (/lala\s+lajpat\s+rai/i.test(trimmed)) return 'Lala Lajpat Rai College';
+  if (/bhayander/i.test(trimmed)) return 'Bhayander (E)';
+  if (/nsci|national\s+science\s+dome/i.test(trimmed)) return 'NSCI / Science Dome, Worli';
+  if (/nesco/i.test(trimmed)) return 'NESCO Centre, Goregaon';
+  if (/worli\s+seaface/i.test(trimmed)) return 'Worli Seaface Promenade';
+  if (/n\.\s*m\.\s*joshi/i.test(trimmed)) return 'N. M. Joshi Marg Police Station';
+  if (/jhunjhunwala/i.test(trimmed)) return 'R. J. Jhunjhunwala College';
+  if (/atal\s+bihari/i.test(trimmed)) return 'Kaushalya Vikas Kendra';
+  if (/azad\s+maidan/i.test(trimmed)) return 'Azad Maidan';
+  if (/adopted.*neighbourhood/i.test(trimmed)) return 'South Mumbai Community Site';
+  return trimmed.split(',')[0].trim() || 'Campus & Mumbai';
+}
 const ACHIEVEMENT_YEARS: AchievementYearFilter[] = [
   'All',
   '2026–27',
@@ -139,12 +187,22 @@ export default function App() {
   const [highlightedNoticeIdx, setHighlightedNoticeIdx] = useState(-1);
   const noticeSearchWrapRef = useRef<HTMLDivElement | null>(null);
   const noticesResultsRef = useRef<HTMLDivElement | null>(null);
+  const [eventCycle, setEventCycle] = useState<EventCycle>('2026–27');
   const [eventFilter, setEventFilter] = useState<EventFilter>('All');
+  const [eventVenue, setEventVenue] = useState<string>('All');
   const [eventQuery, setEventQuery] = useState('');
   const [eventSearchOpen, setEventSearchOpen] = useState(false);
   const [highlightedSearchIdx, setHighlightedSearchIdx] = useState(-1);
   const eventSearchWrapRef = useRef<HTMLDivElement | null>(null);
   const eventsResultsRef = useRef<HTMLDivElement | null>(null);
+  const heroStageRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroStageRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroPhotoY = useTransform(heroScrollProgress, [0, 1], ['0%', '14%']);
+  const heroPhotoScale = useTransform(heroScrollProgress, [0, 1], [1.02, 1.09]);
   const [eventViewMode, setEventViewMode] = useState<'grid' | 'timeline'>('grid');
   const [achievementYear, setAchievementYear] = useState<AchievementYearFilter>('All');
   const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('All');
@@ -156,6 +214,7 @@ export default function App() {
   const [lightboxItems, setLightboxItems] = useState<GalleryItem[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
+  const [sharedEventId, setSharedEventId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
@@ -294,14 +353,19 @@ export default function App() {
     const missingLocal = EVENTS.filter((e) => !liveIds.has(e.id));
     const enrichedLive = filteredLive.map((ev) => {
       const curated = curatedById.get(ev.id);
+      if (!curated) return ev;
       if (
-        curated &&
-        (curated.image?.startsWith('/assets/aistudio/') ||
-          (curated.galleryImages && curated.galleryImages.length > 0 && !ev.galleryImages?.length))
+        curated.image?.startsWith('/assets/aistudio/') ||
+        curated.image?.startsWith('/assets/events-2526/') ||
+        (curated.galleryImages && curated.galleryImages.length > 0 && !ev.galleryImages?.length)
       ) {
         return { ...ev, ...curated };
       }
-      return ev;
+      return {
+        ...ev,
+        academicYear: curated.academicYear,
+        srNo: curated.srNo,
+      };
     });
     return [...missingLocal, ...enrichedLive].sort((a, b) => {
       const ia = curatedOrder.get(a.id);
@@ -312,6 +376,18 @@ export default function App() {
       return 0;
     });
   }, [siteSeeded, liveEvents]);
+
+  const eventsByCycle = useMemo(() => {
+    const cycle2627 = activeEvents.filter((ev) => getEventAcademicYear(ev) === '2026–27');
+    const cycle2526 = activeEvents.filter((ev) => getEventAcademicYear(ev) === '2025–26');
+    return { cycle2627, cycle2526 };
+  }, [activeEvents]);
+
+  const cycleScopedEvents = useMemo(() => {
+    if (eventCycle === '2026–27') return eventsByCycle.cycle2627;
+    if (eventCycle === '2025–26') return eventsByCycle.cycle2526;
+    return activeEvents;
+  }, [eventCycle, eventsByCycle, activeEvents]);
 
   const activeGallery = useMemo(() => {
     if (!siteSeeded && liveGallery.length === 0) return GALLERY_ITEMS;
@@ -331,6 +407,10 @@ export default function App() {
         return curated
           ? {
               ...g,
+              image:
+                curated.image.startsWith('/assets/') || curated.image.startsWith('/src/assets/')
+                  ? curated.image
+                  : g.image,
               category: curated.category,
               figureNo: curated.figureNo,
               albumName: curated.albumName,
@@ -376,8 +456,19 @@ export default function App() {
       activeGallery.map((item) => item.albumName?.trim() || `${item.category} Archive`)
     );
 
+    const scopedCompleted = cycleScopedEvents.filter((e) => e.status === 'Completed');
+    const scopedUpcoming = cycleScopedEvents.filter((e) => e.status === 'Upcoming');
+    const scopedParticipants = scopedCompleted.reduce(
+      (acc, ev) => acc + (ev.seatsRegistered || 0),
+      0
+    );
+    const scopedCreditHours = cycleScopedEvents.reduce(
+      (acc, ev) => acc + (ev.creditHours || 0),
+      0
+    );
+
     const categoryBreakdown = EVENT_CATEGORIES.map((category) => {
-      const items = activeEvents.filter((e) => e.category === category);
+      const items = cycleScopedEvents.filter((e) => e.category === category);
       return {
         category,
         total: items.length,
@@ -394,10 +485,15 @@ export default function App() {
       upcomingCount: upcoming.length,
       totalParticipants,
       albumCount: albumSet.size,
+      scopedTotal: cycleScopedEvents.length,
+      scopedCompleted: scopedCompleted.length,
+      scopedUpcoming: scopedUpcoming.length,
+      scopedParticipants,
+      scopedCreditHours,
       categoryBreakdown,
       maxCategoryCount,
     };
-  }, [activeEvents, activeGallery]);
+  }, [activeEvents, cycleScopedEvents, activeGallery]);
 
   // Track visible section for top and mobile bottom navigation
   useEffect(() => {
@@ -483,6 +579,34 @@ export default function App() {
       // User dismissed share sheet
     }
   }, [showToast]);
+
+  const handleQuickShareEvent = useCallback(
+    async (event: EventItem) => {
+      const shareUrl = `${window.location.origin}${window.location.pathname}#events`;
+      const shareText = `DLLE · K.P.B. Hinduja College of Commerce\n${event.title}\nDate: ${event.date} (${event.time})\nVenue: ${event.venue}\n\n${event.summary}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: `${event.title} · DLLE Hinduja College`,
+            text: shareText,
+            url: shareUrl,
+          });
+          setSharedEventId(event.id);
+          showToast(`Shared "${event.title}"`);
+        } else {
+          await navigator.clipboard.writeText(`${shareText}\n\n${shareUrl}`);
+          setSharedEventId(event.id);
+          showToast(`Copied event details — ready to share`);
+        }
+        window.setTimeout(() => {
+          setSharedEventId((current) => (current === event.id ? null : current));
+        }, 2000);
+      } catch {
+        // User dismissed native share sheet or clipboard unavailable
+      }
+    },
+    [showToast]
+  );
 
   const isSearchingNotices = noticeQuery.trim().length > 0;
 
@@ -596,7 +720,7 @@ export default function App() {
     };
 
     const normalizedQuery = normalizeText(eventQuery);
-    if (!normalizedQuery) return activeEvents;
+    if (!normalizedQuery) return cycleScopedEvents;
 
     const queryTokens = normalizedQuery.split(/\s+/).filter(Boolean);
     const compactQuery = normalizedQuery.replace(/\s+/g, '');
@@ -607,7 +731,15 @@ export default function App() {
       const titleNorm = expandSearchAliases(normalizeText(event.title || ''));
       const metaNorm = expandSearchAliases(
         normalizeText(
-          [event.date, event.venue, event.category, event.status, event.projectCode, event.coordinator]
+          [
+            event.date,
+            event.venue,
+            event.category,
+            event.status,
+            event.projectCode,
+            event.coordinator,
+            getEventAcademicYear(event),
+          ]
             .filter(Boolean)
             .join(' ')
         )
@@ -643,10 +775,31 @@ export default function App() {
     }
 
     return scored.sort((a, b) => b.score - a.score).map((entry) => entry.event);
-  }, [activeEvents, eventQuery]);
+  }, [activeEvents, cycleScopedEvents, eventQuery]);
+
+  const venueOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const ev of queryMatchedEvents) {
+      const label = getVenueGroupLabel(ev.venue);
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  }, [queryMatchedEvents]);
+
+  const activeVenue =
+    eventVenue === 'All' || venueOptions.some((option) => option.label === eventVenue)
+      ? eventVenue
+      : 'All';
+
+  const venueMatchedEvents = useMemo(() => {
+    if (activeVenue === 'All') return queryMatchedEvents;
+    return queryMatchedEvents.filter((event) => getVenueGroupLabel(event.venue) === activeVenue);
+  }, [queryMatchedEvents, activeVenue]);
 
   const filteredEvents = useMemo(() => {
-    return queryMatchedEvents.filter((event) => {
+    return venueMatchedEvents.filter((event) => {
       if (eventFilter === 'Upcoming' || eventFilter === 'Completed') {
         return event.status === eventFilter;
       }
@@ -655,13 +808,14 @@ export default function App() {
       }
       return true;
     });
-  }, [queryMatchedEvents, eventFilter]);
+  }, [venueMatchedEvents, eventFilter]);
 
   const featuredEvents = useMemo(() => {
-    if (isSearchingEvents) return [];
+    if (isSearchingEvents || activeVenue !== 'All') return [];
+    if (eventCycle === '2025–26') return [];
     if (eventFilter !== 'All' && eventFilter !== 'Upcoming') return [];
     return filteredEvents.filter((ev) => ev.status === 'Upcoming' && Boolean(ev.image)).slice(0, 4);
-  }, [eventFilter, isSearchingEvents, filteredEvents]);
+  }, [eventCycle, eventFilter, isSearchingEvents, activeVenue, filteredEvents]);
 
   const gridEvents = useMemo(() => {
     if (featuredEvents.length === 1) {
@@ -669,6 +823,19 @@ export default function App() {
     }
     return filteredEvents;
   }, [featuredEvents, filteredEvents]);
+
+  const { cardDisplayEvents, ledgerDisplayEvents } = useMemo(() => {
+    const cards: EventItem[] = [];
+    const ledger: EventItem[] = [];
+    for (const ev of gridEvents) {
+      if (getEventAcademicYear(ev) === '2025–26' && !ev.image) {
+        ledger.push(ev);
+      } else {
+        cards.push(ev);
+      }
+    }
+    return { cardDisplayEvents: cards, ledgerDisplayEvents: ledger };
+  }, [gridEvents]);
 
   const filteredAchievements = useMemo(() => {
     if (achievementYear === 'All') return activeAchievements;
@@ -765,13 +932,13 @@ export default function App() {
 
   const getEventFilterCount = useCallback(
     (filter: EventFilter) => {
-      if (filter === 'All') return queryMatchedEvents.length;
+      if (filter === 'All') return venueMatchedEvents.length;
       if (filter === 'Upcoming' || filter === 'Completed') {
-        return queryMatchedEvents.filter((e) => e.status === filter).length;
+        return venueMatchedEvents.filter((e) => e.status === filter).length;
       }
-      return queryMatchedEvents.filter((e) => e.category === filter).length;
+      return venueMatchedEvents.filter((e) => e.category === filter).length;
     },
-    [queryMatchedEvents]
+    [venueMatchedEvents]
   );
 
   if (showPrivacyPage) {
@@ -791,7 +958,7 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{ duration: 0.18 }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-md border border-[#D4AF60]/40 bg-[#0A1426] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#FBF9F5] shadow-md whitespace-nowrap"
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-md border border-[#D4AF60]/40 bg-[#0A1426] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#FBF9F5] shadow-md sm:whitespace-nowrap"
             >
               <Check className="h-4 w-4 text-[#E2C174] shrink-0" aria-hidden="true" />
               <span>{toastMessage}</span>
@@ -860,22 +1027,38 @@ export default function App() {
       <main className="pb-20 md:pb-0">
         {/* ==================== FULL-BLEED CAMPUS HERO ==================== */}
         <section id="overview" className="scroll-mt-16 heritage-linen-surface">
-          <div className="relative overflow-hidden bg-[#0A1426] border-b border-[#D4AF60]/30">
-            <img
+          <div
+            ref={heroStageRef}
+            className="relative overflow-hidden bg-[#0A1426] border-b border-[#D4AF60]/35"
+          >
+            <motion.img
               src={HERO_IMAGE}
               alt="K.P.B. Hinduja College of Commerce DLLE contingent with official unit banner at Gateway of India, Mumbai"
               fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_24%]"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { y: heroPhotoY, scale: heroPhotoScale }
+              }
+              className="absolute inset-0 h-full w-full object-cover object-[50%_24%] will-change-transform"
             />
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 heritage-hero-scrim ${themeAccentClass}`}
             />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_22%,rgba(212,175,96,0.16),transparent_52%)]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#D4AF60]/55 to-transparent"
+            />
 
-            <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36">
+            <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
                 <div className="lg:col-span-8 max-w-2xl">
-                  <div className="mb-5 flex flex-wrap items-center gap-4">
+                  <div className="mb-4 sm:mb-5 flex flex-wrap items-center gap-3 sm:gap-4">
                     <InstitutionalLogos variant="hero" size="lg" />
                     <div className="min-w-0">
                       <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#E2C174]">
@@ -888,7 +1071,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <h1 className="mt-5 font-serif text-[clamp(2.4rem,5.2vw,4.35rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#FBF9F5]">
+                  <h1 className="mt-4 sm:mt-5 font-serif text-[clamp(1.95rem,5.2vw,4.35rem)] font-semibold leading-[1.09] tracking-[-0.02em] text-[#FBF9F5]">
                     Reach to Unreached.
                     <span className="mt-1 block italic font-medium text-[#E2C174]">
                       Learning Beyond the Classroom
@@ -986,6 +1169,7 @@ export default function App() {
                                 src={photo.image}
                                 alt={photo.title}
                                 title={photo.title}
+                                priority
                                 className="aspect-[4/3] w-full"
                               />
                             </button>
@@ -1031,26 +1215,28 @@ export default function App() {
                 variant="watermark"
                 className="pointer-events-none absolute -right-6 -bottom-8 h-48 w-48 opacity-[0.05]"
               />
-              <div className="relative grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-white/10">
+              <div className="relative grid grid-cols-2 lg:grid-cols-4">
                 {publicMetrics.map((metric, idx) => (
                   <div
                     key={metric.label}
-                    className={`p-5 sm:p-7 ${
+                    className={`p-4 sm:p-7 ${
                       idx % 2 === 1 ? 'border-l border-white/10' : ''
                     } ${idx > 0 ? 'lg:border-l lg:border-white/10' : ''} ${
-                      idx >= 2 ? 'sm:border-t sm:border-white/10 lg:border-t-0' : ''
+                      idx >= 2 ? 'border-t border-white/10 lg:border-t-0' : ''
                     }`}
                   >
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-serif text-3xl sm:text-[38px] font-semibold leading-none tracking-tight text-[#FBF9F5] tabular-nums">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                      <span className="font-serif text-2xl sm:text-[38px] font-semibold leading-none tracking-tight text-[#FBF9F5] tabular-nums">
                         <AnimatedMetricValue value={metric.value} />
                       </span>
-                      <span className="font-mono text-xs font-medium text-[#E2C174]">
+                      <span className="font-mono text-[11px] sm:text-xs font-medium text-[#E2C174]">
                         {metric.unit}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm font-semibold text-[#FBF9F5]">{metric.label}</p>
-                    <p className="mt-0.5 text-xs text-[#FBF9F5]/72 leading-relaxed">
+                    <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm font-semibold text-[#FBF9F5]">
+                      {metric.label}
+                    </p>
+                    <p className="mt-0.5 text-[11px] sm:text-xs text-[#FBF9F5]/72 leading-relaxed">
                       {metric.detail}
                     </p>
                   </div>
@@ -1060,8 +1246,8 @@ export default function App() {
 
             {/* Quiet Operational Campus Desk Strip + One-Tap Share */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 text-xs sm:text-sm text-[#57534E]">
-              <p className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#8B6B2E] shrink-0" aria-hidden="true" />
+              <p className="flex items-start sm:items-center gap-2">
+                <MapPin className="h-4 w-4 text-[#8B6B2E] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
                 <span>{WORLI_CAMPUS.shortLine}</span>
               </p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -1235,6 +1421,7 @@ export default function App() {
                             onClick={() => {
                               setEventQuery('');
                               setEventFilter('All');
+                              setEventVenue('All');
                               setEventSearchOpen(false);
                             }}
                             className="mt-2.5 inline-flex items-center rounded-md bg-[#0F1E36] px-3 py-1.5 text-xs font-semibold text-[#FBF9F5] hover:bg-[#1A3154] cursor-pointer"
@@ -1319,12 +1506,12 @@ export default function App() {
                 <div
                   role="group"
                   aria-label="Event layout mode"
-                  className="inline-flex rounded-md border border-[#0F1E36]/15 bg-white p-0.5 self-start sm:self-auto"
+                  className="flex w-full sm:w-auto sm:inline-flex rounded-md border border-[#0F1E36]/15 bg-white p-0.5"
                 >
                   <button
                     type="button"
                     onClick={() => setEventViewMode('grid')}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-sm px-3.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`flex-1 sm:flex-initial inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm px-3.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       eventViewMode === 'grid'
                         ? 'bg-[#0F1E36] text-[#FBF9F5]'
                         : 'text-[#57534E] hover:text-[#0F1E36]'
@@ -1336,7 +1523,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setEventViewMode('timeline')}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-sm px-3.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`flex-1 sm:flex-initial inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm px-3.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       eventViewMode === 'timeline'
                         ? 'bg-[#0F1E36] text-[#FBF9F5]'
                         : 'text-[#57534E] hover:text-[#0F1E36]'
@@ -1349,13 +1536,80 @@ export default function App() {
               </div>
             </div>
 
-            {/* Public Event Tally & Interactive Category Breakdown (hidden while searching so results appear immediately) */}
-            {!isSearchingEvents && (
+            {/* Academic Cycle Switcher (2026–27 Active vs 2025–26 Official Register vs All) */}
+            <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 border-b border-[#0F1E36]/12 pb-5">
+              <div
+                role="tablist"
+                aria-label="Academic Year Cycle"
+                className="flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 rounded-lg border border-[#0F1E36]/15 bg-white p-1"
+              >
+                {(
+                  [
+                    {
+                      id: '2026–27' as const,
+                      label: '2026–27 Active',
+                      count: eventsByCycle.cycle2627.length,
+                    },
+                    {
+                      id: '2025–26' as const,
+                      label: '2025–26 Register',
+                      count: eventsByCycle.cycle2526.length,
+                    },
+                    {
+                      id: 'All' as const,
+                      label: 'All Cycles',
+                      count: activeEvents.length,
+                    },
+                  ] as const
+                ).map((tab) => {
+                  const isActive = eventCycle === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setEventCycle(tab.id);
+                        setEventFilter('All');
+                        setEventVenue('All');
+                      }}
+                      className={`min-h-[40px] rounded-md px-3 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                        isActive
+                          ? 'bg-[#0F1E36] text-[#FBF9F5] shadow-xs'
+                          : 'text-[#57534E] hover:text-[#0F1E36] hover:bg-[#FBF9F5]'
+                      }`}
+                    >
+                      {tab.label} ({tab.count})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#57534E] tabular-nums">
+                {eventCycle === '2025–26'
+                  ? 'Official Event Management Register · 42 Programmes · 212 Hours'
+                  : eventCycle === 'All'
+                  ? `Combined Archive · ${activeEvents.length} Programmes (2025–27)`
+                  : 'Current Cycle Chronicle · Photo Stories & Upcoming Drives'}
+              </p>
+            </div>
+
+            {/* Public Event Tally & Interactive Category Breakdown (hidden while searching or filtering by venue so results appear immediately) */}
+            {!isSearchingEvents && activeVenue === 'All' && (
               <EventPulseSummaryCard
-                totalEvents={activityStats.totalEvents}
-                completedCount={activityStats.completedCount}
-                upcomingCount={activityStats.upcomingCount}
-                totalParticipants={activityStats.totalParticipants}
+                cycleLabel={
+                  eventCycle === '2025–26'
+                    ? 'Academic Cycle 2025–26'
+                    : eventCycle === 'All'
+                    ? 'Academic Cycles 2025–27'
+                    : 'Academic Cycle 2026–27'
+                }
+                totalEvents={activityStats.scopedTotal}
+                completedCount={activityStats.scopedCompleted}
+                upcomingCount={activityStats.scopedUpcoming}
+                totalParticipants={activityStats.scopedParticipants}
+                totalCreditHours={activityStats.scopedCreditHours}
                 categoryBreakdown={activityStats.categoryBreakdown}
                 maxCategoryCount={activityStats.maxCategoryCount}
                 activeFilter={eventFilter}
@@ -1363,45 +1617,120 @@ export default function App() {
               />
             )}
 
-            {/* Category Filters with Live Counts */}
+            {/* Venue Quick-Filter Dropdown + Category Filter Tabs */}
             <div
               ref={eventsResultsRef}
-              role="tablist"
-              aria-label="Filter events"
-              className="mt-7 scroll-mt-20 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+              className="mt-6 sm:mt-7 scroll-mt-20 flex flex-col sm:flex-row sm:items-center gap-3"
             >
-              {EVENT_FILTERS.map((filter) => {
-                const active = eventFilter === filter;
-                const count = getEventFilterCount(filter);
-                return (
+              {/* Mobile-First Native Venue Quick-Filter Dropdown */}
+              <div className="relative w-full sm:w-64 md:w-72 shrink-0">
+                <MapPin
+                  className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                    activeVenue !== 'All' ? 'text-[#8B6B2E]' : 'text-[#57534E]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <select
+                  id="event-venue-filter"
+                  aria-label="Filter events by venue"
+                  value={activeVenue}
+                  onChange={(e) => {
+                    const nextVenue = e.target.value;
+                    setEventVenue(nextVenue);
+                    if (nextVenue !== 'All' && eventFilter !== 'All') {
+                      const hasMatch = queryMatchedEvents.some((ev) => {
+                        if (getVenueGroupLabel(ev.venue) !== nextVenue) return false;
+                        if (eventFilter === 'Upcoming' || eventFilter === 'Completed') {
+                          return ev.status === eventFilter;
+                        }
+                        return ev.category === eventFilter;
+                      });
+                      if (!hasMatch) setEventFilter('All');
+                    }
+                  }}
+                  className={`h-11 w-full appearance-none rounded-md border pl-9 text-sm sm:text-[13px] font-semibold transition-colors cursor-pointer focus:border-[#0F1E36] focus:outline-none focus:ring-2 focus:ring-[#8B6B2E]/25 truncate ${
+                    activeVenue !== 'All'
+                      ? 'border-[#8B6B2E] bg-[#FBF7EE] text-[#0F1E36] pr-14'
+                      : 'border-[#0F1E36]/15 bg-white text-[#0F1E36] hover:border-[#8B6B2E]/50 pr-9'
+                  }`}
+                >
+                  <option value="All">All Venues ({queryMatchedEvents.length})</option>
+                  {venueOptions.map((venue) => (
+                    <option key={venue.label} value={venue.label}>
+                      {venue.label} ({venue.count})
+                    </option>
+                  ))}
+                </select>
+                {activeVenue !== 'All' && (
                   <button
-                    key={filter}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setEventFilter(filter)}
-                    className={`min-h-[38px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
-                      active
-                        ? 'bg-[#0F1E36] text-[#FBF9F5]'
-                        : 'border border-[#0F1E36]/15 bg-white text-[#57534E] hover:text-[#0F1E36] hover:border-[#8B6B2E]/50'
-                    }`}
+                    onClick={() => setEventVenue('All')}
+                    aria-label="Clear venue filter"
+                    className="absolute right-8 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-sm text-[#57534E] hover:bg-[#0F1E36]/10 hover:text-[#0F1E36] cursor-pointer"
                   >
-                    {filter} ({count})
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                );
-              })}
+                )}
+                <ChevronDown
+                  className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]"
+                  aria-hidden="true"
+                />
+              </div>
+
+              {/* Category Filters with Live Counts */}
+              <div
+                role="tablist"
+                aria-label="Filter events"
+                className="flex flex-1 min-w-0 items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+              >
+                {EVENT_FILTERS.filter((filter) => {
+                  if (filter === 'All') return true;
+                  return getEventFilterCount(filter) > 0;
+                }).map((filter) => {
+                  const active = eventFilter === filter;
+                  const count = getEventFilterCount(filter);
+                  return (
+                    <button
+                      key={filter}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setEventFilter(filter)}
+                      className={`min-h-[42px] rounded-md px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                        active
+                          ? 'bg-[#0F1E36] text-[#FBF9F5]'
+                          : 'border border-[#0F1E36]/15 bg-white text-[#57534E] hover:text-[#0F1E36] hover:border-[#8B6B2E]/50'
+                      }`}
+                    >
+                      {filter} ({count})
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Active Search Results Summary Bar */}
-            {isSearchingEvents && (
+            {/* Active Search / Venue Results Summary Bar */}
+            {(isSearchingEvents || activeVenue !== 'All') && (
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#8B6B2E]/35 bg-white px-4 py-3 text-xs sm:text-sm shadow-xs">
                 <p className="text-[#0F1E36]">
                   Showing{' '}
                   <strong className="font-mono tabular-nums">{gridEvents.length}</strong>{' '}
-                  {gridEvents.length === 1 ? 'event' : 'events'} for{' '}
-                  <span className="font-semibold text-[#8B6B2E]">
-                    &ldquo;{eventQuery.trim()}&rdquo;
-                  </span>
+                  {gridEvents.length === 1 ? 'event' : 'events'}
+                  {isSearchingEvents ? (
+                    <>
+                      {' '}
+                      across 2025–27 for{' '}
+                      <span className="font-semibold text-[#8B6B2E]">
+                        &ldquo;{eventQuery.trim()}&rdquo;
+                      </span>
+                    </>
+                  ) : null}
+                  {activeVenue !== 'All' ? (
+                    <>
+                      {' '}
+                      at <span className="font-semibold text-[#8B6B2E]">{activeVenue}</span>
+                    </>
+                  ) : null}
                   {eventFilter !== 'All' ? ` in ${eventFilter}` : ''}
                 </p>
                 <button
@@ -1409,11 +1738,12 @@ export default function App() {
                   onClick={() => {
                     setEventQuery('');
                     setEventFilter('All');
+                    setEventVenue('All');
                     setEventSearchOpen(false);
                   }}
                   className="font-semibold text-[#0F1E36] underline underline-offset-4 hover:text-[#8B6B2E] cursor-pointer"
                 >
-                  Clear search
+                  Clear filters
                 </button>
               </div>
             )}
@@ -1424,22 +1754,26 @@ export default function App() {
                 events={featuredEvents}
                 themeMode={themeMode}
                 onSelectEvent={setSelectedEvent}
+                onShareEvent={handleQuickShareEvent}
+                sharedEventId={sharedEventId}
               />
             )}
 
-            {/* Empty Search Fallback OR Editorial Cards Grid / Chronological Timeline */}
+            {/* Empty Search Fallback OR Editorial Cards Grid / Official Archive Ledger / Chronological Timeline */}
             {gridEvents.length === 0 ? (
               <div className="mt-8 rounded-lg border border-[#0F1E36]/12 bg-white py-12 px-6 text-center">
                 <p className="font-serif text-lg font-semibold text-[#0F1E36]">
-                  No events match &ldquo;{eventQuery || eventFilter}&rdquo;.
+                  No events match &ldquo;
+                  {eventQuery.trim() || (activeVenue !== 'All' ? activeVenue : eventFilter)}&rdquo;.
                 </p>
                 <p className="mt-1 text-sm text-[#57534E]">
-                  Try clearing your search or switching back to all programmes.
+                  Try clearing your filters or switching back to all programmes.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setEventFilter('All');
+                    setEventVenue('All');
                     setEventQuery('');
                     setEventSearchOpen(false);
                   }}
@@ -1455,27 +1789,43 @@ export default function App() {
                 instant
               />
             ) : (
-              <div className="mt-7 sm:mt-9 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 items-stretch">
-                {gridEvents.map((event, idx) => {
-                  const mod = gridEvents.length % 3;
-                  const isLeadWide =
-                    idx === 0 && !isSearchingEvents && gridEvents.length >= 4 && mod === 2;
-                  const isLeadFull =
-                    idx === 0 && !isSearchingEvents && gridEvents.length >= 4 && mod === 1;
-                  const isLeadCard = isLeadWide || isLeadFull;
-                  const photoCount = event.galleryImages?.length ?? (event.image ? 1 : 0);
+              <>
+                {cardDisplayEvents.length > 0 && (
+                  <div className="mt-7 sm:mt-9 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 items-stretch">
+                    {cardDisplayEvents.map((event, idx) => {
+                      const mod = cardDisplayEvents.length % 3;
+                      const isLeadWide =
+                        idx === 0 &&
+                        !isSearchingEvents &&
+                        activeVenue === 'All' &&
+                        cardDisplayEvents.length >= 4 &&
+                        mod === 2;
+                      const isLeadFull =
+                        idx === 0 &&
+                        !isSearchingEvents &&
+                        activeVenue === 'All' &&
+                        cardDisplayEvents.length >= 4 &&
+                        mod === 1;
+                      const isLeadCard = isLeadWide || isLeadFull;
+                      const photoCount = event.galleryImages?.length ?? (event.image ? 1 : 0);
 
-                  if (isLeadCard) {
+                      const isShared = sharedEventId === event.id;
+
+                      if (isLeadCard) {
                     return (
                       <article
                         key={event.id}
                         onClick={() => setSelectedEvent(event)}
-                        className={`group flex flex-col overflow-hidden rounded-xl border border-[#0F1E36]/14 bg-white shadow-[0_2px_10px_-4px_rgba(15,30,54,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8B6B2E]/70 hover:shadow-[0_18px_36px_-16px_rgba(15,30,54,0.2)] cursor-pointer ${
+                        className={`group relative flex flex-col overflow-hidden rounded-xl border border-[#0F1E36]/14 bg-white shadow-[0_2px_10px_-4px_rgba(15,30,54,0.08)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#8B6B2E]/75 hover:shadow-[0_22px_44px_-18px_rgba(15,30,54,0.22)] motion-reduce:transform-none cursor-pointer ${
                           isLeadFull
                             ? 'md:col-span-2 lg:col-span-6'
                             : 'md:col-span-2 lg:col-span-4'
                         }`}
                       >
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#8B6B2E] transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
+                        />
                         <div className="grid flex-1 grid-cols-1 md:grid-cols-12">
                           {/* Lead Media Column */}
                           <div className="relative md:col-span-6 overflow-hidden bg-[#0F1E36] min-h-[240px] md:min-h-[320px]">
@@ -1484,7 +1834,8 @@ export default function App() {
                                 src={event.image}
                                 alt={event.title}
                                 title={event.title}
-                                className="h-full w-full aspect-[16/10] md:aspect-auto transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                                priority
+                                className="h-full w-full aspect-[16/10] md:aspect-auto transition-transform duration-500 ease-out group-hover:scale-[1.045] motion-reduce:transform-none"
                               />
                             ) : (
                               <div className="flex h-full min-h-[240px] flex-col justify-between p-6 text-[#FBF9F5]">
@@ -1520,7 +1871,7 @@ export default function App() {
                               <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B6B2E]">
                                 Featured Chronicle · {event.category}
                               </p>
-                              <h3 className="mt-2.5 font-serif text-2xl sm:text-[26px] font-semibold leading-[1.2] text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
+                              <h3 className="mt-2.5 font-serif text-2xl sm:text-[26px] font-semibold leading-[1.2] text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors duration-200">
                                 {event.title}
                               </h3>
                               <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#57534E] line-clamp-4">
@@ -1542,17 +1893,45 @@ export default function App() {
                                   className="h-3.5 w-3.5 shrink-0 text-[#8B6B2E]"
                                   aria-hidden="true"
                                 />
-                                <span className="truncate max-w-[220px]">
+                                <span className="truncate max-w-[200px]">
                                   {event.venue.split(',')[0]}
                                 </span>
                               </span>
-                              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0F1E36] px-3.5 py-2 text-xs font-semibold text-[#FBF9F5] group-hover:bg-[#1A3154] transition-colors shrink-0">
-                                <span>Explore Event</span>
-                                <ArrowRight
-                                  className="h-3.5 w-3.5 text-[#E2C174] transition-transform duration-200 group-hover:translate-x-0.5"
-                                  aria-hidden="true"
-                                />
-                              </span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleQuickShareEvent(event);
+                                  }}
+                                  aria-label={`Share ${event.title}`}
+                                  title="Share event"
+                                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
+                                    isShared
+                                      ? 'border-[#8B6B2E]/65 bg-[#0F1E36] text-[#E2C174]'
+                                      : 'border-[#0F1E36]/15 bg-[#FBF9F5] text-[#0F1E36] hover:border-[#8B6B2E]/65 hover:bg-[#0F1E36] hover:text-[#FBF9F5]'
+                                  }`}
+                                >
+                                  {isShared ? (
+                                    <>
+                                      <Check className="h-3.5 w-3.5 text-[#E2C174]" aria-hidden="true" />
+                                      <span>Copied</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Share2 className="h-3.5 w-3.5 text-[#8B6B2E]" aria-hidden="true" />
+                                      <span>Share</span>
+                                    </>
+                                  )}
+                                </button>
+                                <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#0F1E36] px-3.5 text-xs font-semibold text-[#FBF9F5] group-hover:bg-[#1A3154] transition-colors">
+                                  <span>Explore Event</span>
+                                  <ArrowRight
+                                    className="h-3.5 w-3.5 text-[#E2C174] transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -1564,15 +1943,20 @@ export default function App() {
                     <article
                       key={event.id}
                       onClick={() => setSelectedEvent(event)}
-                      className="lg:col-span-2 group flex flex-col overflow-hidden rounded-xl border border-[#0F1E36]/12 bg-white shadow-[0_1px_4px_rgba(15,30,54,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8B6B2E]/65 hover:shadow-[0_16px_32px_-14px_rgba(15,30,54,0.18)] cursor-pointer"
+                      className="lg:col-span-2 group relative flex flex-col overflow-hidden rounded-xl border border-[#0F1E36]/12 bg-white shadow-[0_1px_4px_rgba(15,30,54,0.05)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#8B6B2E]/70 hover:shadow-[0_20px_38px_-16px_rgba(15,30,54,0.2)] motion-reduce:transform-none cursor-pointer"
                     >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#8B6B2E] transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
+                      />
                       {event.image ? (
                         <div className="relative overflow-hidden bg-[#0F1E36]">
                           <EditorialImage
                             src={event.image}
                             alt={event.title}
                             title={event.title}
-                            className="aspect-[16/10] w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                            priority={idx < 3}
+                            className="aspect-[16/10] w-full transition-transform duration-500 ease-out group-hover:scale-[1.045] motion-reduce:transform-none"
                           />
                           <div
                             aria-hidden="true"
@@ -1627,7 +2011,7 @@ export default function App() {
                             </span>
                           </div>
 
-                          <h3 className="mt-2 font-serif text-lg sm:text-[19px] font-semibold text-[#0F1E36] leading-snug line-clamp-2 min-h-[2.9rem] group-hover:text-[#8B6B2E] transition-colors">
+                          <h3 className="mt-2 font-serif text-lg sm:text-[19px] font-semibold text-[#0F1E36] leading-snug line-clamp-2 min-h-[2.9rem] group-hover:text-[#8B6B2E] transition-colors duration-200">
                             {event.title}
                           </h3>
                           <p className="mt-2 text-sm text-[#57534E] line-clamp-3 leading-relaxed">
@@ -1635,7 +2019,7 @@ export default function App() {
                           </p>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#0F1E36]/10 pt-3.5">
+                        <div className="mt-5 flex items-center justify-between gap-2.5 border-t border-[#0F1E36]/10 pt-3.5">
                           <span className="inline-flex items-center gap-1.5 min-w-0 text-xs text-[#57534E]">
                             <MapPin
                               className="h-3.5 w-3.5 shrink-0 text-[#8B6B2E]"
@@ -1643,19 +2027,57 @@ export default function App() {
                             />
                             <span className="truncate">{event.venue.split(',')[0]}</span>
                           </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] shrink-0 transition-colors">
-                            <span>View Story</span>
-                            <ArrowUpRight
-                              className="h-3.5 w-3.5 text-[#8B6B2E] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleQuickShareEvent(event);
+                              }}
+                              aria-label={`Share ${event.title}`}
+                              title={isShared ? 'Event details copied' : 'Share event'}
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-all duration-200 active:scale-95 cursor-pointer ${
+                                isShared
+                                  ? 'border-[#8B6B2E]/65 bg-[#0F1E36] text-[#E2C174]'
+                                  : 'border-[#0F1E36]/14 bg-[#FBF9F5] text-[#0F1E36] hover:border-[#8B6B2E]/65 hover:bg-[#0F1E36] hover:text-[#E2C174]'
+                              }`}
+                            >
+                              {isShared ? (
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              ) : (
+                                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                            </button>
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
+                              <span>View Story</span>
+                              <ArrowUpRight
+                                className="h-3.5 w-3.5 text-[#8B6B2E] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transform-none"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </article>
                   );
                 })}
-              </div>
+                  </div>
+                )}
+
+                {ledgerDisplayEvents.length > 0 && (
+                  <EventArchiveLedger
+                    events={ledgerDisplayEvents}
+                    heading={
+                      isSearchingEvents
+                        ? `Matching 2025–26 Register Entries (${ledgerDisplayEvents.length})`
+                        : eventFilter !== 'All'
+                        ? `Official 2025–26 Register — ${eventFilter}`
+                        : 'Official Event Management Register — Academic Year 2025–26'
+                    }
+                    onSelectEvent={setSelectedEvent}
+                  />
+                )}
+              </>
             )}
           </div>
         </section>
@@ -1688,16 +2110,16 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex w-full sm:w-auto flex-wrap items-center gap-3 shrink-0">
                 <div
                   role="group"
                   aria-label="Gallery view mode"
-                  className="inline-flex rounded-lg border border-[#8B6B2E]/25 bg-white/90 p-1 shadow-[0_2px_10px_-6px_rgba(15,30,54,0.12)]"
+                  className="flex w-full sm:w-auto sm:inline-flex rounded-lg border border-[#8B6B2E]/25 bg-white/90 p-1 shadow-[0_2px_10px_-6px_rgba(15,30,54,0.12)]"
                 >
                   <button
                     type="button"
                     onClick={() => setGalleryViewMode('albums')}
-                    className={`min-h-[36px] rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-initial min-h-[40px] rounded-md px-3.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       galleryViewMode === 'albums'
                         ? 'bg-[#0F1E36] text-[#FBF9F5]'
                         : 'text-[#57534E] hover:text-[#0F1E36]'
@@ -1708,7 +2130,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setGalleryViewMode('all')}
-                    className={`min-h-[36px] rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-initial min-h-[40px] rounded-md px-3.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       galleryViewMode === 'all'
                         ? 'bg-[#0F1E36] text-[#FBF9F5]'
                         : 'text-[#57534E] hover:text-[#0F1E36]'
@@ -1737,7 +2159,7 @@ export default function App() {
                       setGalleryFilter(cat);
                       setLightboxIndex(null);
                     }}
-                    className={`min-h-[38px] rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`min-h-[42px] rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#0F1E36] text-[#FBF9F5] shadow-xs'
                         : 'border border-[#8B6B2E]/25 bg-white/85 text-[#57534E] hover:border-[#8B6B2E]/70 hover:bg-white hover:text-[#0F1E36]'
@@ -1788,6 +2210,7 @@ export default function App() {
                               src={album.coverImage}
                               alt={album.name}
                               title={album.name}
+                              priority
                               className="aspect-[16/10] sm:h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                             />
                             <div
@@ -1869,6 +2292,7 @@ export default function App() {
                             src={album.coverImage}
                             alt={album.name}
                             title={album.name}
+                            priority={albumIdx < 3}
                             className="aspect-[16/10] w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                           />
                           <div
@@ -2384,7 +2808,7 @@ export default function App() {
 
             {/* Official Notice Ledger */}
             <div className="mt-6 overflow-hidden rounded-lg border border-[#0F1E36]/15 bg-white shadow-xs">
-                <div className="heritage-navy-plaque px-5 sm:px-6 py-3 flex items-center justify-between gap-3 border-b border-[#D4AF60]/25">
+                <div className="heritage-navy-plaque px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF60]/25">
                   <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#E2C174]">
                     Public Noticeboard · Academic Cycle 2026–27
                   </p>
@@ -2420,7 +2844,7 @@ export default function App() {
                       return (
                         <li
                           key={notice.id}
-                          className="group flex items-start sm:items-center justify-between gap-4 px-5 sm:px-6 py-5 transition-colors hover:bg-[#FBF9F5]"
+                          className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 transition-colors hover:bg-[#FBF9F5]"
                         >
                           <button
                             type="button"
@@ -2673,7 +3097,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-20 md:bottom-7 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-md border border-[#D4AF60]/40 bg-[#0A1426] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#FBF9F5] shadow-md whitespace-nowrap"
+            className="fixed bottom-[4.75rem] md:bottom-7 left-1/2 -translate-x-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-md border border-[#D4AF60]/40 bg-[#0A1426] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#FBF9F5] shadow-md sm:whitespace-nowrap"
           >
             <Check className="h-4 w-4 text-[#E2C174] shrink-0" aria-hidden="true" />
             <span>{toastMessage}</span>

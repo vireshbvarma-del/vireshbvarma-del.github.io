@@ -59,7 +59,7 @@ export function EditorialImage({
     <div className={`relative overflow-hidden bg-[#ECE6DA] ${className}`}>
       {!loaded && (
         <div
-          className="absolute inset-0 bg-[#ECE6DA]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#EFEAE0] via-[#E7DFD2] to-[#EFEAE0] animate-pulse motion-reduce:animate-none"
           aria-hidden="true"
         />
       )}
@@ -69,11 +69,14 @@ export function EditorialImage({
         alt={alt}
         referrerPolicy="no-referrer"
         loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        decoding={priority ? 'sync' : 'async'}
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={`h-full w-full object-cover transition-opacity duration-250 ease-out ${
-          loaded ? 'opacity-100' : 'opacity-0'
+        className={`h-full w-full object-cover will-change-[opacity,filter,transform] transition-[opacity,filter,transform] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          loaded
+            ? 'opacity-100 blur-0 scale-100'
+            : 'opacity-0 blur-[6px] scale-[1.025] motion-reduce:blur-none motion-reduce:scale-100'
         } ${imgClassName}`}
       />
     </div>

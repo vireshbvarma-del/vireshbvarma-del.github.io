@@ -162,7 +162,7 @@ export function TracksGuideSection() {
             <div
               role="group"
               aria-label="Filter project categories"
-              className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
+              className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"
             >
               {TRACK_CATEGORY_FILTERS.map((cat) => {
                 const active = categoryFilter === cat;
@@ -171,7 +171,7 @@ export function TracksGuideSection() {
                     key={cat}
                     type="button"
                     onClick={() => handleSelectCategory(cat)}
-                    className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#D4AF60] text-[#0F1E36]'
                         : 'border border-white/15 bg-white/[0.05] text-[#FBF9F5]/80 hover:border-[#D4AF60]/45 hover:text-white'

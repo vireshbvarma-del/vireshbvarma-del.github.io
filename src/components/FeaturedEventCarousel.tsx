@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Calendar, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { ArrowRight, Calendar, Check, ChevronLeft, ChevronRight, MapPin, Share2 } from 'lucide-react';
 import { EventItem } from '../data/dlleData';
 import { EventThemeMode } from '../lib/dlleStore';
 import { EditorialImage } from './EditorialImage';
@@ -9,12 +9,16 @@ interface FeaturedEventCarouselProps {
   events: EventItem[];
   themeMode: EventThemeMode;
   onSelectEvent: (event: EventItem) => void;
+  onShareEvent?: (event: EventItem) => void;
+  sharedEventId?: string | null;
 }
 
 export function FeaturedEventCarousel({
   events,
   themeMode,
   onSelectEvent,
+  onShareEvent,
+  sharedEventId,
 }: FeaturedEventCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -44,14 +48,15 @@ export function FeaturedEventCarousel({
   if (slideCount === 0) return null;
 
   const current = events[safeIndex];
+  const isShared = sharedEventId === current.id;
 
   const goPrev = () => setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
   const goNext = () => setActiveIndex((prev) => (prev + 1) % slideCount);
 
   const borderAccent =
     themeMode === 'convocation'
-      ? 'border-[#8B6B2E]/45 hover:border-[#8B6B2E]/70'
-      : 'border-[#0F1E36]/15 hover:border-[#8B6B2E]/55';
+      ? 'border-[#8B6B2E]/45 hover:border-[#8B6B2E]/75'
+      : 'border-[#0F1E36]/15 hover:border-[#8B6B2E]/65';
 
   return (
     <div
@@ -74,8 +79,14 @@ export function FeaturedEventCarousel({
       }}
     >
       <div
-        className={`relative overflow-hidden rounded-lg border bg-white shadow-xs transition-colors duration-150 ${borderAccent}`}
+        className={`group/featured relative overflow-hidden rounded-xl border bg-white shadow-[0_2px_12px_-4px_rgba(15,30,54,0.08)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_22px_44px_-18px_rgba(15,30,54,0.22)] motion-reduce:transform-none ${borderAccent}`}
       >
+        {/* Subtle brushed-gold top accent reveal on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#8B6B2E] transition-transform duration-300 ease-out group-hover/featured:scale-x-100 motion-reduce:transition-none"
+        />
+
         <AnimatePresence mode="wait">
           <motion.article
             key={current.id}
@@ -93,7 +104,8 @@ export function FeaturedEventCarousel({
                   src={current.image!}
                   alt={current.title}
                   title={current.title}
-                  className="aspect-[4/3] lg:aspect-auto lg:h-full w-full min-h-[250px] lg:min-h-[360px]"
+                  priority
+                  className="aspect-[4/3] lg:aspect-auto lg:h-full w-full min-h-[250px] lg:min-h-[360px] transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
                 />
                 <div
                   aria-hidden="true"
@@ -124,7 +136,7 @@ export function FeaturedEventCarousel({
                   Coming Up Next · Featured Spotlight
                 </p>
 
-                <h3 className="mt-2.5 font-serif text-2xl sm:text-3xl font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors leading-[1.16]">
+                <h3 className="mt-2.5 font-serif text-2xl sm:text-3xl font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors duration-200 leading-[1.16]">
                   {current.title}
                 </h3>
 
@@ -133,25 +145,58 @@ export function FeaturedEventCarousel({
                 </p>
 
                 <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-[#0F1E36]/10 pt-5 text-xs sm:text-sm">
-                  <div className="flex items-center gap-2.5 text-[#1A1A1A]">
+                  <div className="flex min-w-0 items-center gap-2.5 text-[#1A1A1A]">
                     <Calendar className="h-4 w-4 text-[#8B6B2E] shrink-0" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">{current.date} · {current.time}</span>
+                    <span className="font-mono tabular-nums truncate">{current.date} · {current.time}</span>
                   </div>
-                  <div className="flex items-center gap-2.5 text-[#1A1A1A]">
+                  <div className="flex min-w-0 items-center gap-2.5 text-[#1A1A1A]">
                     <MapPin className="h-4 w-4 text-[#8B6B2E] shrink-0" aria-hidden="true" />
                     <span className="truncate">{current.venue}</span>
                   </div>
                 </dl>
               </div>
 
-              <div className="relative mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#0F1E36]/10 pt-5">
+              <div className="relative mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#0F1E36]/10 pt-5">
                 <span className="font-mono text-xs font-medium text-[#57534E] tabular-nums">
                   {current.projectCode} · Open to Hinduja Students
                 </span>
-                <span className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-[#0F1E36] px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF9F5] group-hover:bg-[#1A3154] transition-colors">
-                  <span>View Highlights</span>
-                  <ArrowRight className="h-4 w-4 text-[#E2C174]" aria-hidden="true" />
-                </span>
+                <div className="flex items-center gap-2">
+                  {onShareEvent && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onShareEvent(current);
+                      }}
+                      aria-label={`Share ${current.title}`}
+                      title="Share event"
+                      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 active:scale-95 cursor-pointer ${
+                        isShared
+                          ? 'border-[#8B6B2E]/60 bg-[#0F1E36] text-[#E2C174]'
+                          : 'border-[#0F1E36]/15 bg-[#FBF9F5] text-[#0F1E36] hover:border-[#8B6B2E]/65 hover:bg-[#0F1E36] hover:text-[#FBF9F5]'
+                      }`}
+                    >
+                      {isShared ? (
+                        <>
+                          <Check className="h-4 w-4 text-[#E2C174]" aria-hidden="true" />
+                          <span>Shared</span>
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="h-4 w-4 text-[#8B6B2E] group-hover:text-current" aria-hidden="true" />
+                          <span>Share</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                  <span className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#0F1E36] px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF9F5] group-hover:bg-[#1A3154] transition-colors">
+                    <span>View Highlights</span>
+                    <ArrowRight
+                      className="h-4 w-4 text-[#E2C174] transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
               </div>
             </div>
           </motion.article>
@@ -160,8 +205,8 @@ export function FeaturedEventCarousel({
 
       {/* Carousel Controls */}
       {slideCount > 1 && (
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2" role="tablist" aria-label="Featured event slides">
+        <div className="mt-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-1" role="tablist" aria-label="Featured event slides">
             {events.map((ev, idx) => {
               const active = idx === safeIndex;
               return (
@@ -172,12 +217,16 @@ export function FeaturedEventCarousel({
                   aria-selected={active}
                   aria-label={`View featured event ${idx + 1}: ${ev.title}`}
                   onClick={() => setActiveIndex(idx)}
-                  className={`h-1.5 rounded-sm transition-all duration-200 cursor-pointer ${
-                    active
-                      ? 'w-9 bg-[#0F1E36]'
-                      : 'w-4 bg-[#8B6B2E]/35 hover:bg-[#8B6B2E]/70'
-                  }`}
-                />
+                  className="flex min-h-[40px] items-center px-1 cursor-pointer"
+                >
+                  <span
+                    className={`block h-1.5 rounded-sm transition-all duration-200 ${
+                      active
+                        ? 'w-9 bg-[#0F1E36]'
+                        : 'w-4 bg-[#8B6B2E]/35 hover:bg-[#8B6B2E]/70'
+                    }`}
+                  />
+                </button>
               );
             })}
           </div>
@@ -187,7 +236,7 @@ export function FeaturedEventCarousel({
               type="button"
               onClick={goPrev}
               aria-label="Previous featured event"
-              className="flex h-10 w-10 items-center justify-center rounded-md border border-[#0F1E36]/15 bg-white text-[#0F1E36] hover:border-[#8B6B2E]/60 hover:bg-[#FBF9F5] transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-md border border-[#0F1E36]/15 bg-white text-[#0F1E36] hover:border-[#8B6B2E]/60 hover:bg-[#FBF9F5] transition-colors cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -195,7 +244,7 @@ export function FeaturedEventCarousel({
               type="button"
               onClick={goNext}
               aria-label="Next featured event"
-              className="flex h-10 w-10 items-center justify-center rounded-md border border-[#0F1E36]/15 bg-white text-[#0F1E36] hover:border-[#8B6B2E]/60 hover:bg-[#FBF9F5] transition-colors cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-md border border-[#0F1E36]/15 bg-white text-[#0F1E36] hover:border-[#8B6B2E]/60 hover:bg-[#FBF9F5] transition-colors cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>

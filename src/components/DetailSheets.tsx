@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Check,
   ChevronLeft,
@@ -9,7 +9,31 @@ import {
   X,
 } from 'lucide-react';
 import { EventItem, GalleryItem, NoticeItem } from '../data/dlleData';
+import { sanitizeImageUrl } from '../lib/imageUtils';
 import { EditorialImage } from './EditorialImage';
+
+const PHOTO_STAGE_VARIANTS = {
+  enter: (dir: number) => ({
+    opacity: 0,
+    x: dir > 0 ? 22 : -22,
+    scale: 0.985,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir > 0 ? -22 : 22,
+    scale: 0.985,
+  }),
+};
+
+const PHOTO_STAGE_TRANSITION = {
+  duration: 0.24,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
 
 function useModalLock(isOpen: boolean, onClose: () => void) {
   useEffect(() => {
@@ -100,7 +124,7 @@ export function NoticeSheet({ notice, onClose }: NoticeSheetProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close circular"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -189,12 +213,15 @@ interface EventSheetProps {
 export function EventSheet({ event, onClose }: EventSheetProps) {
   const [shared, setShared] = useState(false);
   const [photoIdx, setPhotoIdx] = useState(0);
+  const [photoDir, setPhotoDir] = useState(1);
+  const touchStartX = useRef<number | null>(null);
 
   useModalLock(Boolean(event), onClose);
 
   useEffect(() => {
     setShared(false);
     setPhotoIdx(0);
+    setPhotoDir(1);
   }, [event?.id]);
 
   const eventPhotos = event
@@ -205,6 +232,37 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
       : []
     : [];
   const activePhoto = eventPhotos[photoIdx] ?? eventPhotos[0];
+
+  const selectEventPhoto = (nextIdx: number, dirHint?: number) => {
+    if (eventPhotos.length <= 1) return;
+    const bounded = (nextIdx + eventPhotos.length) % eventPhotos.length;
+    setPhotoDir(dirHint ?? (bounded >= photoIdx ? 1 : -1));
+    setPhotoIdx(bounded);
+  };
+
+  // Preload adjacent event photos & support Left/Right arrow navigation
+  useEffect(() => {
+    if (!event || eventPhotos.length <= 1) return;
+    const prevSrc = sanitizeImageUrl(eventPhotos[(photoIdx - 1 + eventPhotos.length) % eventPhotos.length]);
+    const nextSrc = sanitizeImageUrl(eventPhotos[(photoIdx + 1) % eventPhotos.length]);
+    for (const url of [prevSrc, nextSrc]) {
+      if (url) {
+        const img = new Image();
+        img.src = url;
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setPhotoDir(1);
+        setPhotoIdx((prev) => (prev + 1) % eventPhotos.length);
+      } else if (e.key === 'ArrowLeft') {
+        setPhotoDir(-1);
+        setPhotoIdx((prev) => (prev - 1 + eventPhotos.length) % eventPhotos.length);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [event, eventPhotos, photoIdx]);
 
   const handleShareEvent = async () => {
     if (!event) return;
@@ -272,7 +330,7 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close event details"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -282,13 +340,66 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
             <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
               {activePhoto && (
                 <figure>
-                  <div className="rounded-2xl bg-white p-2 border border-[#8B6B2E]/25 shadow-[0_14px_34px_-16px_rgba(15,30,54,0.22)]">
-                    <EditorialImage
-                      src={activePhoto}
-                      alt={event.title}
-                      title={event.title}
-                      className="aspect-[16/9] w-full rounded-xl"
-                    />
+                  <div
+                    className="group/stage relative rounded-2xl bg-white p-2 border border-[#8B6B2E]/25 shadow-[0_14px_34px_-16px_rgba(15,30,54,0.22)]"
+                    onTouchStart={(e) => {
+                      touchStartX.current = e.touches[0].clientX;
+                    }}
+                    onTouchEnd={(e) => {
+                      if (touchStartX.current === null || eventPhotos.length <= 1) return;
+                      const delta = e.changedTouches[0].clientX - touchStartX.current;
+                      if (Math.abs(delta) > 40) {
+                        if (delta < 0) selectEventPhoto(photoIdx + 1, 1);
+                        else selectEventPhoto(photoIdx - 1, -1);
+                      }
+                      touchStartX.current = null;
+                    }}
+                  >
+                    <div className="relative overflow-hidden rounded-xl bg-[#EFEAE0]">
+                      <AnimatePresence mode="wait" custom={photoDir}>
+                        <motion.div
+                          key={activePhoto}
+                          custom={photoDir}
+                          variants={PHOTO_STAGE_VARIANTS}
+                          initial="enter"
+                          animate="center"
+                          exit="exit"
+                          transition={PHOTO_STAGE_TRANSITION}
+                        >
+                          <EditorialImage
+                            src={activePhoto}
+                            alt={`${event.title} — Photo ${photoIdx + 1}`}
+                            title={event.title}
+                            priority
+                            className="aspect-[16/9] w-full rounded-xl"
+                          />
+                        </motion.div>
+                      </AnimatePresence>
+
+                      {eventPhotos.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => selectEventPhoto(photoIdx - 1, -1)}
+                            aria-label="Previous event photo"
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF60]/45 bg-[#0A1426]/70 text-[#E5C67A] backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/stage:opacity-100 hover:bg-[#0F1E36] transition-all cursor-pointer"
+                          >
+                            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => selectEventPhoto(photoIdx + 1, 1)}
+                            aria-label="Next event photo"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF60]/45 bg-[#0A1426]/70 text-[#E5C67A] backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/stage:opacity-100 hover:bg-[#0F1E36] transition-all cursor-pointer"
+                          >
+                            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <div className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-md border border-[#D4AF60]/35 bg-[#0A1426]/78 px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#E5C67A] backdrop-blur-xs tabular-nums">
+                            {photoIdx + 1} / {eventPhotos.length}
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                   {eventPhotos.length > 1 && (
                     <div className="mt-2.5 flex items-center gap-2 overflow-x-auto pb-1">
@@ -298,12 +409,12 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
                           <button
                             key={src}
                             type="button"
-                            onClick={() => setPhotoIdx(idx)}
+                            onClick={() => selectEventPhoto(idx)}
                             aria-label={`View event photo ${idx + 1} of ${eventPhotos.length}`}
                             className={`relative shrink-0 overflow-hidden rounded-lg border-2 p-0.5 transition-all cursor-pointer ${
                               isActive
-                                ? 'border-[#8B6B2E] shadow-xs scale-[1.02]'
-                                : 'border-transparent opacity-70 hover:opacity-100'
+                                ? 'border-[#8B6B2E] shadow-xs scale-[1.03]'
+                                : 'border-transparent opacity-65 hover:opacity-100'
                             }`}
                           >
                             <EditorialImage
@@ -327,13 +438,29 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
                 </figure>
               )}
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-[#8B6B2E]/20 bg-white p-4 text-sm">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl border border-[#8B6B2E]/20 bg-white p-4 text-sm">
                 <div>
                   <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8B6B2E]">
                     Date
                   </dt>
                   <dd className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[#0F1E36] tabular-nums">
                     {event.date}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8B6B2E]">
+                    Hours Allotted
+                  </dt>
+                  <dd className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[#0F1E36] tabular-nums">
+                    {event.creditHours} {event.creditHours === 1 ? 'Hour' : 'Hours'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8B6B2E]">
+                    Academic Cycle
+                  </dt>
+                  <dd className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[#0F1E36] tabular-nums">
+                    {event.academicYear ?? '2026–27'}
                   </dd>
                 </div>
                 <div>
@@ -425,25 +552,65 @@ export function GalleryLightbox({
   onChangeIndex,
 }: GalleryLightboxProps) {
   const touchStartX = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const activeThumbRef = useRef<HTMLButtonElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [direction, setDirection] = useState(1);
   const [sharedPhoto, setSharedPhoto] = useState(false);
   const isOpen = activeIndex !== null && items[activeIndex] !== undefined;
 
   useEffect(() => {
     setSharedPhoto(false);
-  }, [activeIndex]);
+    activeThumbRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [activeIndex, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (isOpen) {
+      dialogRef.current?.focus({ preventScroll: true });
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onChangeIndex(null);
-      if (e.key === 'ArrowRight') {
-        onChangeIndex((activeIndex + 1) % items.length);
+    // Preload adjacent gallery photographs so Prev/Next transitions render instantaneously
+    if (items.length > 1) {
+      const prevUrl = sanitizeImageUrl(items[(activeIndex - 1 + items.length) % items.length]?.image);
+      const nextUrl = sanitizeImageUrl(items[(activeIndex + 1) % items.length]?.image);
+      for (const url of [prevUrl, nextUrl]) {
+        if (url) {
+          const preloadImg = new Image();
+          preloadImg.src = url;
+        }
       }
-      if (e.key === 'ArrowLeft') {
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onChangeIndex(null);
+      } else if (e.key === 'ArrowRight' && items.length > 1) {
+        e.preventDefault();
+        setDirection(1);
+        onChangeIndex((activeIndex + 1) % items.length);
+      } else if (e.key === 'ArrowLeft' && items.length > 1) {
+        e.preventDefault();
+        setDirection(-1);
         onChangeIndex((activeIndex - 1 + items.length) % items.length);
+      } else if (e.key === 'Home' && items.length > 1) {
+        e.preventDefault();
+        setDirection(-1);
+        onChangeIndex(0);
+      } else if (e.key === 'End' && items.length > 1) {
+        e.preventDefault();
+        setDirection(1);
+        onChangeIndex(items.length - 1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -451,15 +618,27 @@ export function GalleryLightbox({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, activeIndex, items.length, onChangeIndex]);
+  }, [isOpen, activeIndex, items, onChangeIndex]);
 
-  if (!isOpen || activeIndex === null) return null;
-
-  const current = items[activeIndex];
-  const goPrev = () => onChangeIndex((activeIndex - 1 + items.length) % items.length);
-  const goNext = () => onChangeIndex((activeIndex + 1) % items.length);
+  const current = isOpen && activeIndex !== null ? items[activeIndex] : null;
+  const goPrev = () => {
+    if (activeIndex === null || items.length <= 1) return;
+    setDirection(-1);
+    onChangeIndex((activeIndex - 1 + items.length) % items.length);
+  };
+  const goNext = () => {
+    if (activeIndex === null || items.length <= 1) return;
+    setDirection(1);
+    onChangeIndex((activeIndex + 1) % items.length);
+  };
+  const jumpToIndex = (idx: number) => {
+    if (activeIndex === null) return;
+    setDirection(idx >= activeIndex ? 1 : -1);
+    onChangeIndex(idx);
+  };
 
   const handleSharePhoto = async () => {
+    if (!current) return;
     const shareText = `DLLE · K.P.B. Hinduja College\n${current.title}\n${current.caption}\n${current.location} · ${current.date}`;
     try {
       if (navigator.share) {
@@ -474,179 +653,219 @@ export function GalleryLightbox({
     }
   };
 
+  const lightboxPhotoVariants = {
+    enter: (dir: number) => ({
+      opacity: 0,
+      x: prefersReducedMotion ? 0 : dir > 0 ? 14 : -14,
+      scale: prefersReducedMotion ? 1 : 0.985,
+    }),
+    center: {
+      opacity: 1,
+      x: 0,
+      scale: 1,
+    },
+    exit: (dir: number) => ({
+      opacity: 0,
+      x: prefersReducedMotion ? 0 : dir > 0 ? -14 : 14,
+      scale: prefersReducedMotion ? 1 : 0.985,
+    }),
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col heritage-gallery-dark text-[#FBF9F5]"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Photograph viewer: ${current.title}`}
-      onTouchStart={(e) => {
-        touchStartX.current = e.touches[0].clientX;
-      }}
-      onTouchEnd={(e) => {
-        if (touchStartX.current === null) return;
-        const delta = e.changedTouches[0].clientX - touchStartX.current;
-        if (Math.abs(delta) > 45) {
-          if (delta < 0) goNext();
-          else goPrev();
-        }
-        touchStartX.current = null;
-      }}
-    >
-      {/* Top Curatorial Header */}
-      <div className="relative flex h-14 items-center justify-between gap-3 border-b border-[#D4AF60]/25 bg-[#060D1A]/80 backdrop-blur-md px-4 sm:px-6 shrink-0">
-        <div
-          aria-hidden="true"
-          className="heritage-gold-rule absolute inset-x-0 bottom-0 h-[1px] opacity-55"
-        />
-        <p className="font-mono text-xs text-[#E5C67A] tabular-nums truncate">
-          {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-          <span className="text-white/45 mx-2">·</span>
-          <span className="text-[#FBF9F5]/85">{current.albumName || current.figureNo}</span>
-        </p>
+    <AnimatePresence>
+      {isOpen && activeIndex !== null && current && (
+        <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: prefersReducedMotion ? 0.08 : 0.22, ease: 'easeOut' }}
+          className="fixed inset-0 z-50 flex flex-col heritage-gallery-dark text-[#FBF9F5] outline-none"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photograph viewer: ${current.title}`}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const delta = e.changedTouches[0].clientX - touchStartX.current;
+            if (Math.abs(delta) > 45) {
+              if (delta < 0) goNext();
+              else goPrev();
+            }
+            touchStartX.current = null;
+          }}
+        >
+          {/* Top Curatorial Header */}
+          <div className="relative flex h-14 items-center justify-between gap-3 border-b border-[#D4AF60]/25 bg-[#060D1A]/80 backdrop-blur-md px-4 sm:px-6 shrink-0">
+            <div
+              aria-hidden="true"
+              className="heritage-gold-rule absolute inset-x-0 bottom-0 h-[1px] opacity-55"
+            />
+            <p className="font-mono text-xs text-[#E5C67A] tabular-nums truncate">
+              {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+              <span className="text-white/45 mx-2">·</span>
+              <span className="text-[#FBF9F5]/85">{current.albumName || current.figureNo}</span>
+            </p>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleSharePhoto}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-xs font-medium text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
-          >
-            {sharedPhoto ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
-                <span className="hidden sm:inline">Share Story</span>
-              </>
+            <div className="flex items-center gap-2 shrink-0">
+              {items.length > 1 && (
+                <span className="hidden md:inline-flex items-center rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10.5px] text-[#FBF9F5]/65">
+                  ← → Keys · Esc
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleSharePhoto}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 text-xs font-medium text-[#FBF9F5] hover:border-[#D4AF60]/60 hover:bg-white/[0.12] transition-colors cursor-pointer"
+              >
+                {sharedPhoto ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
+                    <span className="hidden sm:inline">Share Story</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeIndex(null)}
+                aria-label="Close photograph viewer"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {/* Main Museum-Matted Photograph Stage */}
+          <div className="relative flex flex-1 items-center justify-center p-4 sm:px-16 sm:py-6 overflow-y-auto">
+            {items.length > 1 && (
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous photograph"
+                className="hidden sm:flex absolute left-4 lg:left-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
             )}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeIndex(null)}
-            aria-label="Close photograph viewer"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white/85 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
 
-      {/* Main Museum-Matted Photograph Stage */}
-      <div className="relative flex flex-1 items-center justify-center p-4 sm:px-16 sm:py-6 overflow-hidden">
-        {items.length > 1 && (
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous photograph"
-            className="hidden sm:flex absolute left-4 lg:left-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-        )}
-
-        <div className="max-h-full max-w-4xl w-full flex flex-col items-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.985 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              className="w-full flex flex-col items-center"
-            >
-              {/* Warm Museum Archival Paper Mat Frame */}
-              <div className="w-full rounded-2xl bg-[#FBF9F5] p-2 sm:p-2.5 border border-[#D4AF60]/45 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]">
-                <div className="overflow-hidden rounded-xl bg-[#071122]">
-                  <EditorialImage
-                    src={current.image}
-                    alt={current.title}
-                    title={current.title}
-                    className="w-full max-h-[50dvh] sm:max-h-[58dvh] aspect-[4/3] sm:aspect-[16/10]"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4 w-full text-left sm:text-center max-w-2xl px-1">
-                <h3 className="font-serif text-lg sm:text-2xl font-semibold text-[#FBF9F5] leading-snug">
-                  {current.title}
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-[#FBF9F5]/78 leading-relaxed">
-                  {current.caption}
-                </p>
-                <p className="mt-1.5 font-mono text-[11px] text-[#E5C67A]/90">
-                  {current.location} · {current.date} · {current.category}
-                </p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {items.length > 1 && (
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next photograph"
-            className="hidden sm:flex absolute right-4 lg:right-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
-      {/* Interactive Bottom Thumbnail Filmstrip (Desktop + Mobile) */}
-      {items.length > 1 && (
-        <div className="border-t border-white/10 bg-[#050B16]/90 px-4 py-3 pb-safe shrink-0">
-          <div className="mx-auto max-w-4xl flex items-center gap-2 overflow-x-auto no-scrollbar justify-start sm:justify-center">
-            {items.map((item, idx) => {
-              const selected = idx === activeIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onChangeIndex(idx)}
-                  aria-label={`View photo ${idx + 1}: ${item.title}`}
-                  aria-current={selected ? 'true' : undefined}
-                  className={`relative h-12 w-16 sm:h-14 sm:w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
-                    selected
-                      ? 'border-[#E5C67A] ring-2 ring-[#E5C67A]/45 opacity-100 scale-[1.04]'
-                      : 'border-white/15 opacity-55 hover:opacity-90'
-                  }`}
+            <div className="max-h-full max-w-4xl w-full flex flex-col items-center">
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={`${current.id}-${activeIndex}`}
+                  custom={direction}
+                  variants={lightboxPhotoVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{
+                    duration: prefersReducedMotion ? 0.08 : 0.28,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="w-full flex flex-col items-center"
                 >
-                  <EditorialImage
-                    src={item.image}
-                    alt={item.title}
-                    title={item.title}
-                    className="h-full w-full"
-                  />
-                </button>
-              );
-            })}
+                  {/* Warm Museum Archival Paper Mat Frame */}
+                  <div className="w-full rounded-2xl bg-[#FBF9F5] p-2 sm:p-2.5 border border-[#D4AF60]/45 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]">
+                    <div className="overflow-hidden rounded-xl bg-[#071122]">
+                      <EditorialImage
+                        src={current.image}
+                        alt={current.title}
+                        title={current.title}
+                        priority
+                        className="w-full max-h-[50dvh] sm:max-h-[58dvh] aspect-[4/3] sm:aspect-[16/10]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-4 w-full text-left sm:text-center max-w-2xl px-1">
+                    <h3 className="font-serif text-lg sm:text-2xl font-semibold text-[#FBF9F5] leading-snug">
+                      {current.title}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm text-[#FBF9F5]/78 leading-relaxed">
+                      {current.caption}
+                    </p>
+                    <p className="mt-1.5 font-mono text-[11px] text-[#E5C67A]/90">
+                      {current.location} · {current.date} · {current.category}
+                    </p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {items.length > 1 && (
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next photograph"
+                className="hidden sm:flex absolute right-4 lg:right-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
-          {/* Mobile Prev / Next Quick Bar */}
-          <div className="mt-2.5 flex sm:hidden items-center justify-between gap-2.5">
-            <button
-              type="button"
-              onClick={goPrev}
-              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-white cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
-              <span>Previous</span>
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-white cursor-pointer"
-            >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+          {/* Interactive Bottom Thumbnail Filmstrip (Desktop + Mobile) */}
+          {items.length > 1 && (
+            <div className="border-t border-white/10 bg-[#050B16]/90 px-4 py-3 pb-safe shrink-0">
+              <div className="mx-auto max-w-4xl flex items-center gap-2 overflow-x-auto no-scrollbar justify-start sm:justify-center">
+                {items.map((item, idx) => {
+                  const selected = idx === activeIndex;
+                  return (
+                    <button
+                      key={`${item.id}-${idx}`}
+                      ref={selected ? activeThumbRef : undefined}
+                      type="button"
+                      onClick={() => jumpToIndex(idx)}
+                      aria-label={`View photo ${idx + 1}: ${item.title}`}
+                      aria-current={selected ? 'true' : undefined}
+                      className={`relative h-12 w-16 sm:h-14 sm:w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                        selected
+                          ? 'border-[#E5C67A] ring-2 ring-[#E5C67A]/45 opacity-100 scale-[1.04]'
+                          : 'border-white/15 opacity-55 hover:opacity-90'
+                      }`}
+                    >
+                      <EditorialImage
+                        src={item.image}
+                        alt={item.title}
+                        title={item.title}
+                        className="h-full w-full"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Mobile Prev / Next Quick Bar */}
+              <div className="mt-2.5 flex sm:hidden items-center justify-between gap-2.5">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-white cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] text-xs font-semibold text-white cursor-pointer"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4 text-[#E5C67A]" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+        </motion.div>
       )}
-    </div>
+    </AnimatePresence>
   );
 }

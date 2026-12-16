@@ -139,7 +139,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed bottom-16 md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-40 flex items-center gap-2.5 rounded-xl border border-[#8B6B2E]/35 bg-[#0F1E36] px-4 py-2.5 text-xs font-medium text-[#FBF9F5] shadow-lg"
+      className="fixed bottom-[4.75rem] md:bottom-5 left-4 right-4 md:left-auto md:right-5 z-40 flex items-center gap-2.5 rounded-xl border border-[#8B6B2E]/35 bg-[#0F1E36] px-4 py-2.5 text-xs font-medium text-[#FBF9F5] shadow-lg"
     >
       <WifiOff className="h-4 w-4 text-[#E8DEC8] shrink-0" aria-hidden="true" />
       <span>Offline Mode — Showing cached DLLE portal information.</span>

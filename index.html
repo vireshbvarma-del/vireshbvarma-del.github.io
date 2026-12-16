@@ -73,13 +73,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="DLLE Hinduja" />
-    <link rel="apple-touch-icon" href="/dlle-logo.png" />
-    <link rel="icon" type="image/png" href="/dlle-logo.png" />
+    <!-- Google Search & Browser Favicons (multiples of 48px + root favicon.ico) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="144x144" href="/favicon-144x144.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/aistudio/image_e8c45c98.jpg"
+      fetchpriority="high"
     />
 
     <!-- Schema.org Structured Data (JSON-LD) -->
@@ -115,7 +127,14 @@
               "KPB Hinduja DLLE"
             ],
             "url": "https://dlle-hinduja-college.vercel.app/",
-            "logo": "https://dlle-hinduja-college.vercel.app/dlle-logo.png",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://dlle-hinduja-college.vercel.app/pwa-512x512.png",
+              "contentUrl": "https://dlle-hinduja-college.vercel.app/pwa-512x512.png",
+              "width": 512,
+              "height": 512,
+              "caption": "DLLE Unit – K.P.B. Hinduja College of Commerce Official Logo"
+            },
             "image": "https://dlle-hinduja-college.vercel.app/og-hinduja-campus.jpg",
             "description": "Official University of Mumbai Department of Lifelong Learning & Extension (DLLE) Unit at K.P.B. Hinduja College of Commerce (Autonomous), Worli, Mumbai.",
             "email": "dlle@hindujacollege.edu.in",

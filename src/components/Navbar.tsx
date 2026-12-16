@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Bell,
@@ -52,6 +52,15 @@ export function Navbar({
   setMobileMenuOpen,
   onNavigate,
 }: NavbarProps) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -72,8 +81,20 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#0F1E36]/12 bg-[#FBF9F5]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 md:h-16 max-w-7xl items-center justify-between gap-4 md:gap-8 px-4 sm:px-6 lg:px-8">
+      <header
+        className={`sticky top-0 z-40 transition-all duration-300 ease-out border-b ${
+          scrolled
+            ? 'border-[#D4AF60]/30 bg-[#FBF9F5]/88 backdrop-blur-md shadow-[0_12px_32px_-18px_rgba(15,30,54,0.24)]'
+            : 'border-[#0F1E36]/12 bg-[#FBF9F5]/95 backdrop-blur-sm'
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF60]/75 to-transparent transition-opacity duration-300 ${
+            scrolled ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <div className="mx-auto flex h-14 md:h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 md:gap-8 px-3 sm:px-6 lg:px-8">
           {/* Zone 1: Official K.P.B. Hinduja College + DLLE University of Mumbai emblems + wordmark */}
           <a
             href="#overview"
@@ -81,7 +102,7 @@ export function Navbar({
               e.preventDefault();
               handleLinkClick('overview');
             }}
-            className="inline-flex items-center gap-2.5 sm:gap-3 font-serif text-base sm:text-lg md:text-[21px] font-semibold tracking-tight text-[#0F1E36] whitespace-nowrap shrink-0"
+            className="inline-flex min-w-0 items-center gap-2 sm:gap-3 font-serif text-[15px] sm:text-lg md:text-[21px] font-semibold tracking-tight text-[#0F1E36] whitespace-nowrap shrink-0"
           >
             <InstitutionalLogos variant="light" size="sm" />
             <span>
@@ -112,9 +133,11 @@ export function Navbar({
                 >
                   {link.label}
                   {isActive && (
-                    <span
+                    <motion.span
+                      layoutId="navbar-active-underline"
+                      transition={{ type: 'spring', stiffness: 440, damping: 36 }}
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#8B6B2E]"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#8B6B2E]"
                     />
                   )}
                 </a>
@@ -123,13 +146,14 @@ export function Navbar({
           </nav>
 
           {/* Zone 3: Single public primary CTA + mobile drawer toggle */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => handleLinkClick('events')}
-              className="min-h-[38px] rounded-md bg-[#0F1E36] px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF9F5] hover:bg-[#1A3154] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] rounded-md bg-[#0F1E36] px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#FBF9F5] hover:bg-[#1A3154] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              What&apos;s Happening
+              <span className="sm:hidden">Events</span>
+              <span className="hidden sm:inline">What&apos;s Happening</span>
             </button>
 
             <button
@@ -219,6 +243,19 @@ export function Navbar({
                       <ArrowUpRight className="h-4 w-4 text-[#8B6B2E]" aria-hidden="true" />
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      document
+                        .getElementById('experience')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="flex min-h-[48px] w-full items-center justify-between text-left text-[15px] text-[#1A1A1A] hover:text-[#8B6B2E] transition-colors cursor-pointer"
+                  >
+                    <span>Mumbai Atlas &amp; Keepsake Studio</span>
+                    <ArrowUpRight className="h-4 w-4 text-[#8B6B2E]" aria-hidden="true" />
+                  </button>
                 </nav>
 
                 <div className="mt-8 border-t border-[#0F1E36]/10 pt-6">

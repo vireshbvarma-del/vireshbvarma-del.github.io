@@ -61,6 +61,7 @@ export function MomentsShowcaseStrip({
                   src={photo.image}
                   alt={photo.title}
                   title={photo.title}
+                  priority={idx < 4}
                   className="aspect-[16/10] w-full"
                 />
                 <div

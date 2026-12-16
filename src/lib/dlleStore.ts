@@ -3,8 +3,8 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   limit,
-  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -12,7 +12,7 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import {
   ACHIEVEMENTS,
   AchievementItem,
@@ -124,10 +124,11 @@ export function subscribeSiteMeta(
   onValue: (meta: SiteMetaData) => void,
   onError?: (err: Error) => void
 ) {
+  let cancelled = false;
   const path = 'meta/site';
-  return onSnapshot(
-    doc(db, 'meta', 'site'),
-    (snap) => {
+  getDoc(doc(db, 'meta', 'site'))
+    .then((snap) => {
+      if (cancelled) return;
       if (!snap.exists()) {
         onValue(DEFAULT_SITE_META);
         return;
@@ -148,15 +149,18 @@ export function subscribeSiteMeta(
         eventThemeMode:
           mode && ['heritage', 'convocation'].includes(mode) ? mode : 'heritage',
       });
-    },
-    (error) => {
+    })
+    .catch((error) => {
+      if (cancelled) return;
       try {
         handleFirestoreError(error, OperationType.GET, path);
       } catch (wrapped) {
         if (onError && wrapped instanceof Error) onError(wrapped);
       }
-    }
-  );
+    });
+  return () => {
+    cancelled = true;
+  };
 }
 
 export async function saveSiteAnnouncement(
@@ -200,11 +204,12 @@ export function subscribeEvents(
   onValue: (items: EventItem[]) => void,
   onError?: (err: Error) => void
 ) {
+  let cancelled = false;
   const path = 'events';
   const q = query(collection(db, 'events'), where('status', 'in', EVENT_STATUSES), limit(100));
-  return onSnapshot(
-    q,
-    (snapshot) => {
+  getDocs(q)
+    .then((snapshot) => {
+      if (cancelled) return;
       const list = snapshot.docs
         .map((d) => {
           const data = d.data();
@@ -233,26 +238,30 @@ export function subscribeEvents(
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((entry) => entry.item);
       onValue(list);
-    },
-    (error) => {
+    })
+    .catch((error) => {
+      if (cancelled) return;
       try {
         handleFirestoreError(error, OperationType.LIST, path);
       } catch (wrapped) {
         if (onError && wrapped instanceof Error) onError(wrapped);
       }
-    }
-  );
+    });
+  return () => {
+    cancelled = true;
+  };
 }
 
 export function subscribeGallery(
   onValue: (items: GalleryItem[]) => void,
   onError?: (err: Error) => void
 ) {
+  let cancelled = false;
   const path = 'gallery';
   const q = query(collection(db, 'gallery'), where('aspect', 'in', GALLERY_ASPECTS), limit(100));
-  return onSnapshot(
-    q,
-    (snapshot) => {
+  getDocs(q)
+    .then((snapshot) => {
+      if (cancelled) return;
       const list = snapshot.docs
         .map((d) => {
           const data = d.data();
@@ -275,26 +284,30 @@ export function subscribeGallery(
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((entry) => entry.item);
       onValue(list);
-    },
-    (error) => {
+    })
+    .catch((error) => {
+      if (cancelled) return;
       try {
         handleFirestoreError(error, OperationType.LIST, path);
       } catch (wrapped) {
         if (onError && wrapped instanceof Error) onError(wrapped);
       }
-    }
-  );
+    });
+  return () => {
+    cancelled = true;
+  };
 }
 
 export function subscribeNotices(
   onValue: (items: NoticeItem[]) => void,
   onError?: (err: Error) => void
 ) {
+  let cancelled = false;
   const path = 'notices';
   const q = query(collection(db, 'notices'), where('category', 'in', NOTICE_CATEGORIES), limit(100));
-  return onSnapshot(
-    q,
-    (snapshot) => {
+  getDocs(q)
+    .then((snapshot) => {
+      if (cancelled) return;
       const list = snapshot.docs
         .map((d) => {
           const data = d.data();
@@ -317,30 +330,34 @@ export function subscribeNotices(
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((entry) => entry.item);
       onValue(list);
-    },
-    (error) => {
+    })
+    .catch((error) => {
+      if (cancelled) return;
       try {
         handleFirestoreError(error, OperationType.LIST, path);
       } catch (wrapped) {
         if (onError && wrapped instanceof Error) onError(wrapped);
       }
-    }
-  );
+    });
+  return () => {
+    cancelled = true;
+  };
 }
 
 export function subscribeAchievements(
   onValue: (items: AchievementItem[]) => void,
   onError?: (err: Error) => void
 ) {
+  let cancelled = false;
   const path = 'achievements';
   const q = query(
     collection(db, 'achievements'),
     where('year', 'in', ACHIEVEMENT_YEARS),
     limit(100)
   );
-  return onSnapshot(
-    q,
-    (snapshot) => {
+  getDocs(q)
+    .then((snapshot) => {
+      if (cancelled) return;
       const list = snapshot.docs
         .map((d) => {
           const data = d.data();
@@ -360,15 +377,18 @@ export function subscribeAchievements(
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((entry) => entry.item);
       onValue(list);
-    },
-    (error) => {
+    })
+    .catch((error) => {
+      if (cancelled) return;
       try {
         handleFirestoreError(error, OperationType.LIST, path);
       } catch (wrapped) {
         if (onError && wrapped instanceof Error) onError(wrapped);
       }
-    }
-  );
+    });
+  return () => {
+    cancelled = true;
+  };
 }
 
 /**
@@ -821,15 +841,16 @@ export function subscribeEnrollments(
   onValue: (items: StudentEnrollmentDoc[]) => void,
   onError?: (err: Error) => void
 ) {
+  let cancelled = false;
   const path = 'enrollments';
   const q = query(
     collection(db, 'enrollments'),
     where('status', 'in', ENROLLMENT_STATUSES),
     limit(200)
   );
-  return onSnapshot(
-    q,
-    (snapshot) => {
+  getDocs(q)
+    .then((snapshot) => {
+      if (cancelled) return;
       const list = snapshot.docs
         .map((d) => {
           const data = d.data();
@@ -855,15 +876,18 @@ export function subscribeEnrollments(
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((entry) => entry.item);
       onValue(list);
-    },
-    (error) => {
+    })
+    .catch((error) => {
+      if (cancelled) return;
       try {
         handleFirestoreError(error, OperationType.LIST, path);
       } catch (wrapped) {
         if (onError && wrapped instanceof Error) onError(wrapped);
       }
-    }
-  );
+    });
+  return () => {
+    cancelled = true;
+  };
 }
 
 export async function updateEnrollmentStatus(id: string, status: EnrollmentStatus): Promise<void> {
