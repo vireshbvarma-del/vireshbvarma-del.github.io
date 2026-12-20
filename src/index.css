@@ -116,9 +116,10 @@
 }
 
 .future-glass-hero {
-  background-color: rgba(11, 22, 41, 0.88);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: rgba(11, 22, 41, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 22px 48px -22px rgba(4, 10, 22, 0.78), inset 0 1px 0 rgba(212, 175, 96, 0.22);
 }
 
 .future-spotlight {
@@ -156,14 +157,23 @@
 /* Clean Archival Paper Card */
 .heritage-card-paper {
   background-color: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(15, 30, 54, 0.05);
+  box-shadow:
+    0 1px 2px rgba(15, 30, 54, 0.04),
+    0 8px 22px -16px rgba(15, 30, 54, 0.16);
   transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .heritage-card-paper:hover {
-  box-shadow: 0 6px 18px -8px rgba(15, 30, 54, 0.14);
+  box-shadow:
+    0 2px 4px rgba(15, 30, 54, 0.05),
+    0 18px 34px -18px rgba(15, 30, 54, 0.22);
+}
+
+.heritage-card-paper:active {
+  transform: scale(0.992);
 }
 
 /* Editorial Drop-Cap for Monograph Passages */
@@ -249,5 +259,120 @@
   .protected-portrait-surface {
     visibility: hidden !important;
     opacity: 0 !important;
+  }
+
+  body.printing-brochure {
+    background: #FFFFFF !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  body.printing-brochure > :not([data-brochure-modal='true']) {
+    display: none !important;
+  }
+
+  body.printing-brochure [data-brochure-modal='true'] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  body.printing-brochure [data-brochure-panel='true'] {
+    max-width: none !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  body.printing-brochure [data-brochure-toolbar='true'] {
+    display: none !important;
+  }
+
+  body.printing-brochure [data-brochure-body='true'] {
+    padding: 0 !important;
+  }
+
+  body.printing-brochure .heritage-navy-plaque,
+  body.printing-brochure [data-brochure-card='true'] {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.printing-brochure [data-brochure-grid='true'] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+/* Cinematic Photo Shimmer & Hover Light Sheen */
+@keyframes editorial-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.editorial-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.48) 50%,
+    transparent 100%
+  );
+  animation: editorial-shimmer 1.35s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.editorial-photo-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(248, 229, 178, 0.22) 48%,
+    rgba(255, 255, 255, 0.14) 52%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .editorial-photo-sheen::after,
+.editorial-photo-sheen:hover::after {
+  transform: translateX(130%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-shimmer::after,
+  .editorial-photo-sheen::after {
+    display: none !important;
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import {
   Bell,
   Calendar,
@@ -53,6 +53,12 @@ export function Navbar({
   onNavigate,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 36,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -90,9 +96,14 @@ export function Navbar({
       >
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF60]/75 to-transparent transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF60]/55 to-transparent transition-opacity duration-300 ${
             scrolled ? 'opacity-100' : 'opacity-0'
           }`}
+        />
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: smoothProgress }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#0F1E36] via-[#D4AF60] to-[#8B6B2E]"
         />
         <div className="mx-auto flex h-14 md:h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 md:gap-8 px-3 sm:px-6 lg:px-8">
           {/* Zone 1: Official K.P.B. Hinduja College + DLLE University of Mumbai emblems + wordmark */}
@@ -287,7 +298,7 @@ export function Navbar({
       {/* Mobile Fixed Thumb-Zone Bottom Navigation Bar */}
       <nav
         aria-label="Mobile section navigation"
-        className="fixed bottom-0 inset-x-0 z-30 md:hidden border-t border-[#0F1E36]/12 bg-[#FBF9F5]/95 backdrop-blur-sm pb-safe"
+        className="fixed bottom-0 inset-x-0 z-30 md:hidden border-t border-[#D4AF60]/25 bg-[#FBF9F5]/92 backdrop-blur-md shadow-[0_-8px_24px_-16px_rgba(15,30,54,0.22)] pb-safe"
       >
         <div className="grid h-14 grid-cols-5 items-center">
           {MOBILE_TABS.map((tab) => {
@@ -300,19 +311,21 @@ export function Navbar({
                 key={tab.id}
                 type="button"
                 onClick={() => handleLinkClick(tab.id)}
-                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 transition-all duration-150 active:scale-[0.93] cursor-pointer ${
                   isActive ? 'text-[#0F1E36]' : 'text-[#57534E]'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >
                 {isActive && (
-                  <span
+                  <motion.span
+                    layoutId="mobile-tab-indicator"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute top-0 h-[2px] w-9 bg-[#8B6B2E]"
+                    className="absolute top-0 h-[2.5px] w-10 rounded-full bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#8B6B2E]"
                   />
                 )}
                 <Icon
-                  className={`h-5 w-5 ${isActive ? 'stroke-[2.2] text-[#0F1E36]' : 'stroke-[1.75]'}`}
+                  className={`h-5 w-5 transition-transform duration-150 ${isActive ? 'stroke-[2.2] text-[#0F1E36] -translate-y-[1px]' : 'stroke-[1.75]'}`}
                   aria-hidden="true"
                 />
                 <span className={`text-[11px] leading-none whitespace-nowrap ${isActive ? 'font-semibold' : 'font-medium'}`}>

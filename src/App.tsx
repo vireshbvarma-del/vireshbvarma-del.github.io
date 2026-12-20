@@ -5,6 +5,7 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Copy,
   Images,
   LayoutGrid,
   List,
@@ -36,6 +37,7 @@ import {
   NOTICES,
   NoticeCategory,
   NoticeItem,
+  OFFICIAL_DLLE_EMAIL,
 } from './data/dlleData';
 import {
   DEFAULT_SITE_META,
@@ -54,7 +56,7 @@ import {
   NoticeSheet,
 } from './components/DetailSheets';
 import { TracksGuideSection, VoicesAndFaqSection } from './components/TracksAndVoices';
-import { OfflineBanner, PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineBanner } from './components/PWAInstallButton';
 import {
   AnimatedMetricValue,
   EngravedDivider,
@@ -76,6 +78,7 @@ import {
   WORLI_CAMPUS,
 } from './components/PortalEnhancements';
 import { MomentsShowcaseStrip } from './components/ShowcaseElegance';
+import { CinemaPhotoCard } from './components/PhotoMotionFrame';
 import { TeamHierarchySection } from './components/TeamHierarchySection';
 import { SpecialShowcaseStudio } from './components/SpecialShowcaseStudio';
 import { PrivacyPage } from './components/PrivacyPage';
@@ -1058,7 +1061,12 @@ export default function App() {
             <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
                 <div className="lg:col-span-8 max-w-2xl">
-                  <div className="mb-4 sm:mb-5 flex flex-wrap items-center gap-3 sm:gap-4">
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    className="mb-4 sm:mb-5 flex flex-wrap items-center gap-3 sm:gap-4"
+                  >
                     <InstitutionalLogos variant="hero" size="lg" />
                     <div className="min-w-0">
                       <p className="font-mono text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#E2C174]">
@@ -1069,27 +1077,42 @@ export default function App() {
                         K.P.B. Hinduja College of Commerce (Autonomous)
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
 
-                  <h1 className="mt-4 sm:mt-5 font-serif text-[clamp(1.95rem,5.2vw,4.35rem)] font-semibold leading-[1.09] tracking-[-0.02em] text-[#FBF9F5]">
+                  <motion.h1
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.52, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-4 sm:mt-5 font-serif text-[clamp(1.95rem,5.2vw,4.35rem)] font-semibold leading-[1.09] tracking-[-0.02em] text-[#FBF9F5]"
+                  >
                     Reach to Unreached.
                     <span className="mt-1 block italic font-medium text-[#E2C174]">
                       Learning Beyond the Classroom
                     </span>
-                  </h1>
+                  </motion.h1>
 
-                  <p className="mt-5 max-w-xl text-[15px] sm:text-base leading-[1.78] text-[#FBF9F5]/88">
+                  <motion.p
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-5 max-w-xl text-[15px] sm:text-base leading-[1.78] text-[#FBF9F5]/88"
+                  >
                     Discover what&apos;s happening across the Department of Lifelong Learning &amp;
                     Extension (DLLE) at K.P.B. Hinduja College — coastal cleanups, career
                     exhibitions, civic rallies, workshops, and student-led community impact across
                     Mumbai.
-                  </p>
+                  </motion.p>
 
-                  <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.44, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-8 flex flex-col sm:flex-row gap-3"
+                  >
                     <button
                       type="button"
                       onClick={() => scrollToSection('events')}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#D4AF60] px-6 py-3 text-sm font-semibold text-[#0F1E36] hover:bg-[#C89F4C] transition-colors cursor-pointer"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-[#D4AF60] px-6 py-3 text-sm font-semibold text-[#0F1E36] hover:bg-[#C89F4C] active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <span>Explore What&apos;s Happening</span>
                       <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1097,18 +1120,18 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('gallery')}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#FBF9F5]/40 bg-[#0A1426]/65 px-6 py-3 text-sm font-semibold text-[#FBF9F5] hover:border-[#E2C174] hover:bg-[#0F1E36]/90 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border border-[#FBF9F5]/40 bg-[#0A1426]/65 px-6 py-3 text-sm font-semibold text-[#FBF9F5] hover:border-[#E2C174] hover:bg-[#0F1E36]/90 active:scale-[0.98] transition-all cursor-pointer"
                     >
                       <span>Browse Photo Albums</span>
                     </button>
-                  </div>
+                  </motion.div>
 
                   {/* Mobile Compact Up-Next Quick-Jump Bar */}
                   {nextSpotlightEvent && (
                     <button
                       type="button"
                       onClick={() => setSelectedEvent(nextSpotlightEvent)}
-                      className="lg:hidden mt-6 flex w-full items-center justify-between gap-3 rounded-md border border-[#D4AF60]/35 bg-[#0A1426]/85 px-4 py-3 text-left hover:border-[#E2C174] transition-colors cursor-pointer"
+                      className="lg:hidden mt-6 flex w-full items-center justify-between gap-3 rounded-md border border-[#D4AF60]/35 bg-[#0A1426]/85 px-4 py-3 text-left hover:border-[#E2C174] active:scale-[0.99] transition-all cursor-pointer"
                     >
                       <div className="min-w-0">
                         <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#E2C174]">
@@ -1127,8 +1150,13 @@ export default function App() {
                 </div>
 
                 {/* Campus Pulse Card */}
-                <div className="hidden lg:flex lg:col-span-4 justify-end">
-                  <div className="future-glass-hero w-full max-w-[356px] rounded-lg border border-[#D4AF60]/35 p-5">
+                <motion.div
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.56, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="hidden lg:flex lg:col-span-4 justify-end"
+                >
+                  <div className="future-glass-hero w-full max-w-[356px] rounded-xl border border-[#D4AF60]/38 p-5">
                     <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-[#E2C174]">
                       ॥ शीलं परं वरम् ॥ · CAMPUS PULSE
                     </p>
@@ -1199,7 +1227,7 @@ export default function App() {
                       </button>
                     )}
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </div>
@@ -2187,242 +2215,256 @@ export default function App() {
                     const sidePhotos = album.photos.slice(1, 3);
                     const remainingSide = Math.max(0, album.photos.length - 3);
                     return (
-                      <article
+                      <CinemaPhotoCard
                         key={album.name}
+                        index={albumIdx}
+                        tiltStrength={4.5}
                         onClick={() => {
                           setLightboxItems(album.photos);
                           setLightboxIndex(0);
                         }}
-                        className={`group flex flex-col overflow-hidden rounded-2xl border border-[#8B6B2E]/22 bg-white shadow-[0_14px_34px_-20px_rgba(15,30,54,0.18)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8B6B2E]/65 hover:shadow-[0_24px_48px_-20px_rgba(139,107,46,0.28)] cursor-pointer ${
+                        className={
                           isFeaturedAlbumFull
                             ? 'sm:col-span-2 lg:col-span-6'
                             : 'sm:col-span-2 lg:col-span-4'
-                        }`}
+                        }
                       >
-                        {/* Curated 3-Frame Exhibition Mosaic */}
-                        <div className="grid grid-cols-12 gap-2 bg-[#F4EEE3] p-2">
-                          <div
-                            className={`relative overflow-hidden rounded-xl bg-[#EAE1D2] ${
-                              sidePhotos.length > 0 ? 'col-span-12 sm:col-span-8' : 'col-span-12'
-                            }`}
-                          >
+                        <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#8B6B2E]/25 bg-white shadow-[0_14px_34px_-20px_rgba(15,30,54,0.18)] transition-all duration-300 hover:border-[#8B6B2E]/75 hover:shadow-[0_28px_56px_-18px_rgba(139,107,46,0.34)] cursor-pointer">
+                          {/* Curated 3-Frame Exhibition Mosaic */}
+                          <div className="grid grid-cols-12 gap-2 bg-[#F4EEE3] p-2">
+                            <div
+                              className={`relative overflow-hidden rounded-xl bg-[#EAE1D2] ${
+                                sidePhotos.length > 0 ? 'col-span-12 sm:col-span-8' : 'col-span-12'
+                              }`}
+                            >
+                              <EditorialImage
+                                src={album.coverImage}
+                                alt={album.name}
+                                title={album.name}
+                                priority
+                                className="aspect-[16/10] sm:h-full w-full"
+                                imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.09]"
+                              />
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0F1E36]/85 via-[#0F1E36]/30 to-transparent"
+                              />
+                              <div className="pointer-events-none absolute left-3.5 bottom-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F6DF9C] tabular-nums transition-transform duration-300 group-hover:-translate-y-0.5">
+                                Featured Album · {album.photos.length} Photos · {album.date}
+                              </div>
+                            </div>
+
+                            {sidePhotos.length > 0 && (
+                              <div className="col-span-12 sm:col-span-4 grid grid-cols-2 sm:grid-cols-1 gap-2">
+                                {sidePhotos.map((photo, sIdx) => (
+                                  <div
+                                    key={photo.id}
+                                    className="relative overflow-hidden rounded-xl bg-[#EAE1D2]"
+                                  >
+                                    <EditorialImage
+                                      src={photo.image}
+                                      alt={photo.title}
+                                      title={photo.title}
+                                      className="aspect-[16/10] sm:aspect-[4/3] w-full h-full"
+                                      imgClassName={`transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                                        sIdx === 0 ? 'delay-75' : 'delay-150'
+                                      } group-hover:scale-[1.11]`}
+                                    />
+                                    {sIdx === sidePhotos.length - 1 && remainingSide > 0 && (
+                                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0F1E36]/72 backdrop-blur-[1px]">
+                                        <span className="font-serif text-2xl font-semibold text-[#F6DF9C] tabular-nums">
+                                          +{remainingSide}
+                                        </span>
+                                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#FBF9F5]/95">
+                                          More Photos
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                              <div className="min-w-0">
+                                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#0F1E36] leading-snug group-hover:text-[#8B6B2E] transition-colors">
+                                  {album.name}
+                                </h3>
+                                <p className="mt-1.5 text-xs sm:text-sm text-[#57534E] truncate">
+                                  <span className="font-medium text-[#8B6B2E]">{album.category}</span>{' '}
+                                  · {album.location}
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center gap-2 rounded-lg bg-[#0F1E36] px-4 py-2.5 text-xs font-semibold text-[#FBF9F5] group-hover:bg-[#8B6B2E] transition-colors shrink-0 self-start sm:self-auto">
+                                <Images className="h-3.5 w-3.5 text-[#E2C174] group-hover:text-[#FBF9F5]" aria-hidden="true" />
+                                <span>Open Album</span>
+                                <ArrowRight
+                                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </CinemaPhotoCard>
+                    );
+                  }
+
+                  return (
+                    <CinemaPhotoCard
+                      key={album.name}
+                      index={albumIdx}
+                      tiltStrength={7}
+                      onClick={() => {
+                        setLightboxItems(album.photos);
+                        setLightboxIndex(0);
+                      }}
+                      className="lg:col-span-2"
+                    >
+                      <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#8B6B2E]/25 bg-white shadow-[0_12px_30px_-20px_rgba(15,30,54,0.16)] transition-all duration-300 hover:border-[#8B6B2E]/75 hover:shadow-[0_26px_48px_-18px_rgba(139,107,46,0.34)] cursor-pointer">
+                        {/* Edge-to-Edge Cover + Warm Gallery Mat Contact Strip */}
+                        <div className="bg-[#F4EEE3] p-2">
+                          <div className="relative overflow-hidden rounded-xl bg-[#EAE1D2]">
                             <EditorialImage
                               src={album.coverImage}
                               alt={album.name}
                               title={album.name}
-                              priority
-                              className="aspect-[16/10] sm:h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                              priority={albumIdx < 3}
+                              className="aspect-[16/10] w-full"
+                              imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.11]"
                             />
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0F1E36]/85 via-[#0F1E36]/30 to-transparent"
+                              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0F1E36]/82 via-[#0F1E36]/28 to-transparent"
                             />
-                            <div className="pointer-events-none absolute left-3.5 bottom-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F6DF9C] tabular-nums">
-                              Featured Album · {album.photos.length} Photos · {album.date}
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 py-2 font-mono text-[11px] tabular-nums transition-transform duration-300 group-hover:-translate-y-0.5">
+                              <span className="font-semibold text-[#F6DF9C]">
+                                {album.photos.length}{' '}
+                                {album.photos.length === 1 ? 'Photo' : 'Photos'}
+                              </span>
+                              <span className="text-[#FBF9F5]/92">{album.date}</span>
                             </div>
                           </div>
 
-                          {sidePhotos.length > 0 && (
-                            <div className="col-span-12 sm:col-span-4 grid grid-cols-2 sm:grid-cols-1 gap-2">
-                              {sidePhotos.map((photo, sIdx) => (
+                          {secondaryPhotos.length > 0 && (
+                            <div
+                              className={`mt-2 grid gap-1.5 ${
+                                secondaryPhotos.length === 1
+                                  ? 'grid-cols-1'
+                                  : secondaryPhotos.length === 2
+                                  ? 'grid-cols-2'
+                                  : 'grid-cols-3'
+                              }`}
+                            >
+                              {secondaryPhotos.map((thumb, thumbIdx) => (
                                 <div
-                                  key={photo.id}
-                                  className="relative overflow-hidden rounded-xl bg-[#EAE1D2]"
+                                  key={thumb.id}
+                                  className="relative overflow-hidden rounded-lg bg-[#EAE1D2]"
                                 >
                                   <EditorialImage
-                                    src={photo.image}
-                                    alt={photo.title}
-                                    title={photo.title}
-                                    className="aspect-[16/10] sm:aspect-[4/3] w-full h-full opacity-95 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                                    src={thumb.image}
+                                    alt={thumb.title}
+                                    title={thumb.title}
+                                    className={`w-full ${
+                                      secondaryPhotos.length === 1
+                                        ? 'aspect-[21/7]'
+                                        : 'aspect-[4/3]'
+                                    }`}
+                                    imgClassName="transition-transform duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.1]"
                                   />
-                                  {sIdx === sidePhotos.length - 1 && remainingSide > 0 && (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0F1E36]/72 backdrop-blur-[1px]">
-                                      <span className="font-serif text-2xl font-semibold text-[#F6DF9C] tabular-nums">
-                                        +{remainingSide}
-                                      </span>
-                                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#FBF9F5]/95">
-                                        More Photos
-                                      </span>
-                                    </div>
-                                  )}
+                                  {thumbIdx === secondaryPhotos.length - 1 &&
+                                    remainingAfterStrip > 0 && (
+                                      <div className="absolute inset-0 flex items-center justify-center bg-[#0F1E36]/75 font-mono text-xs font-semibold text-[#F6DF9C] tabular-nums">
+                                        +{remainingAfterStrip}
+                                      </div>
+                                    )}
                                 </div>
                               ))}
                             </div>
                           )}
                         </div>
 
-                        <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                            <div className="min-w-0">
-                              <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#0F1E36] leading-snug group-hover:text-[#8B6B2E] transition-colors">
-                                {album.name}
-                              </h3>
-                              <p className="mt-1.5 text-xs sm:text-sm text-[#57534E] truncate">
-                                <span className="font-medium text-[#8B6B2E]">{album.category}</span>{' '}
-                                · {album.location}
-                              </p>
-                            </div>
-                            <span className="inline-flex items-center gap-2 rounded-lg bg-[#0F1E36] px-4 py-2.5 text-xs font-semibold text-[#FBF9F5] group-hover:bg-[#8B6B2E] transition-colors shrink-0 self-start sm:self-auto">
-                              <Images className="h-3.5 w-3.5 text-[#E2C174] group-hover:text-[#FBF9F5]" aria-hidden="true" />
-                              <span>Open Album</span>
-                              <ArrowRight
-                                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                                aria-hidden="true"
-                              />
+                        <div className="flex flex-1 flex-col justify-between p-5">
+                          <div>
+                            <h3 className="font-serif text-lg font-semibold text-[#0F1E36] leading-snug line-clamp-2 min-h-[2.85rem] group-hover:text-[#8B6B2E] transition-colors">
+                              {album.name}
+                            </h3>
+                            <p className="mt-1.5 text-xs text-[#57534E] truncate">
+                              <span className="font-medium text-[#8B6B2E]">{album.category}</span> ·{' '}
+                              {album.location}
+                            </p>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-[#8B6B2E]/15 pt-3.5 text-xs font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Images className="h-3.5 w-3.5 text-[#8B6B2E]" aria-hidden="true" />
+                              <span>Open Event Album</span>
                             </span>
+                            <ArrowRight
+                              className="h-3.5 w-3.5 text-[#8B6B2E] transition-transform duration-200 group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
                           </div>
-                        </div>
-                      </article>
-                    );
-                  }
-
-                  return (
-                    <article
-                      key={album.name}
-                      onClick={() => {
-                        setLightboxItems(album.photos);
-                        setLightboxIndex(0);
-                      }}
-                      className="lg:col-span-2 group flex flex-col overflow-hidden rounded-2xl border border-[#8B6B2E]/22 bg-white shadow-[0_12px_30px_-20px_rgba(15,30,54,0.16)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8B6B2E]/65 hover:shadow-[0_22px_42px_-18px_rgba(139,107,46,0.26)] cursor-pointer"
-                    >
-                      {/* Edge-to-Edge Cover + Warm Gallery Mat Contact Strip */}
-                      <div className="bg-[#F4EEE3] p-2">
-                        <div className="relative overflow-hidden rounded-xl bg-[#EAE1D2]">
-                          <EditorialImage
-                            src={album.coverImage}
-                            alt={album.name}
-                            title={album.name}
-                            priority={albumIdx < 3}
-                            className="aspect-[16/10] w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0F1E36]/82 via-[#0F1E36]/28 to-transparent"
-                          />
-                          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 py-2 font-mono text-[11px] tabular-nums">
-                            <span className="font-semibold text-[#F6DF9C]">
-                              {album.photos.length}{' '}
-                              {album.photos.length === 1 ? 'Photo' : 'Photos'}
-                            </span>
-                            <span className="text-[#FBF9F5]/92">{album.date}</span>
-                          </div>
-                        </div>
-
-                        {secondaryPhotos.length > 0 && (
-                          <div
-                            className={`mt-2 grid gap-1.5 ${
-                              secondaryPhotos.length === 1
-                                ? 'grid-cols-1'
-                                : secondaryPhotos.length === 2
-                                ? 'grid-cols-2'
-                                : 'grid-cols-3'
-                            }`}
-                          >
-                            {secondaryPhotos.map((thumb, thumbIdx) => (
-                              <div
-                                key={thumb.id}
-                                className="relative overflow-hidden rounded-lg bg-[#EAE1D2]"
-                              >
-                                <EditorialImage
-                                  src={thumb.image}
-                                  alt={thumb.title}
-                                  title={thumb.title}
-                                  className={`w-full opacity-95 group-hover:opacity-100 transition-opacity ${
-                                    secondaryPhotos.length === 1
-                                      ? 'aspect-[21/7]'
-                                      : 'aspect-[4/3]'
-                                  }`}
-                                />
-                                {thumbIdx === secondaryPhotos.length - 1 &&
-                                  remainingAfterStrip > 0 && (
-                                    <div className="absolute inset-0 flex items-center justify-center bg-[#0F1E36]/75 font-mono text-xs font-semibold text-[#F6DF9C] tabular-nums">
-                                      +{remainingAfterStrip}
-                                    </div>
-                                  )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex flex-1 flex-col justify-between p-5">
-                        <div>
-                          <h3 className="font-serif text-lg font-semibold text-[#0F1E36] leading-snug line-clamp-2 min-h-[2.85rem] group-hover:text-[#8B6B2E] transition-colors">
-                            {album.name}
-                          </h3>
-                          <p className="mt-1.5 text-xs text-[#57534E] truncate">
-                            <span className="font-medium text-[#8B6B2E]">{album.category}</span> ·{' '}
-                            {album.location}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-[#8B6B2E]/15 pt-3.5 text-xs font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Images className="h-3.5 w-3.5 text-[#8B6B2E]" aria-hidden="true" />
-                            <span>Open Event Album</span>
-                          </span>
-                          <ArrowRight
-                            className="h-3.5 w-3.5 text-[#8B6B2E] transition-transform duration-150 group-hover:translate-x-0.5"
-                            aria-hidden="true"
-                          />
                         </div>
                       </div>
-                    </article>
+                    </CinemaPhotoCard>
                   );
                 })}
               </div>
             ) : (
               <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                 {filteredGallery.map((item, idx) => (
-                  <figure
-                    key={item.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-[#8B6B2E]/22 bg-white shadow-[0_12px_30px_-20px_rgba(15,30,54,0.16)] transition-all duration-200 hover:-translate-y-1 hover:border-[#8B6B2E]/65 hover:shadow-[0_22px_42px_-18px_rgba(139,107,46,0.26)]"
-                  >
-                    <div className="bg-[#F4EEE3] p-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLightboxItems(filteredGallery);
-                          setLightboxIndex(idx);
-                        }}
-                        className="relative block w-full overflow-hidden rounded-xl bg-[#EAE1D2] text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-[#8B6B2E]"
-                      >
-                        <EditorialImage
-                          src={item.image}
-                          alt={item.title}
-                          title={item.title}
-                          className="aspect-[16/10] w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0F1E36]/82 via-[#0F1E36]/25 to-transparent"
-                        />
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3.5 py-2.5 font-mono text-[11px] tabular-nums">
-                          <span className="font-semibold text-[#F6DF9C]">{item.figureNo}</span>
-                          <span className="text-[#FBF9F5]/92">{item.date}</span>
-                        </div>
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-lg border border-[#D4AF60]/50 bg-[#0F1E36]/80 text-[#F6DF9C] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                  <CinemaPhotoCard key={item.id} index={idx} as="figure" tiltStrength={7.5}>
+                    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#8B6B2E]/25 bg-white shadow-[0_12px_30px_-20px_rgba(15,30,54,0.16)] transition-all duration-300 hover:border-[#8B6B2E]/75 hover:shadow-[0_26px_48px_-18px_rgba(139,107,46,0.34)]">
+                      <div className="bg-[#F4EEE3] p-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLightboxItems(filteredGallery);
+                            setLightboxIndex(idx);
+                          }}
+                          className="relative block w-full overflow-hidden rounded-xl bg-[#EAE1D2] text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-[#8B6B2E]"
                         >
-                          <ZoomIn className="h-4 w-4" />
-                        </span>
-                      </button>
-                    </div>
-                    <figcaption className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                      <div>
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.11em] text-[#8B6B2E] truncate">
-                          {item.albumName || item.category}
-                        </p>
-                        <p className="mt-1 font-serif text-base sm:text-lg font-semibold text-[#0F1E36] leading-snug line-clamp-2 group-hover:text-[#8B6B2E] transition-colors">
-                          {item.title}
+                          <EditorialImage
+                            src={item.image}
+                            alt={item.title}
+                            title={item.title}
+                            className="aspect-[16/10] w-full"
+                            imgClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.12] group-hover:rotate-[0.6deg]"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0F1E36]/82 via-[#0F1E36]/25 to-transparent"
+                          />
+                          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3.5 py-2.5 font-mono text-[11px] tabular-nums transition-transform duration-300 group-hover:-translate-y-0.5">
+                            <span className="font-semibold text-[#F6DF9C]">{item.figureNo}</span>
+                            <span className="text-[#FBF9F5]/92">{item.date}</span>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-lg border border-[#D4AF60]/55 bg-[#0F1E36]/85 text-[#F6DF9C] opacity-0 scale-75 transition-all duration-250 group-hover:opacity-100 group-hover:scale-100"
+                          >
+                            <ZoomIn className="h-4 w-4" />
+                          </span>
+                        </button>
+                      </div>
+                      <figcaption className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                        <div>
+                          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.11em] text-[#8B6B2E] truncate">
+                            {item.albumName || item.category}
+                          </p>
+                          <p className="mt-1 font-serif text-base sm:text-lg font-semibold text-[#0F1E36] leading-snug line-clamp-2 group-hover:text-[#8B6B2E] transition-colors">
+                            {item.title}
                         </p>
                         <p className="mt-1.5 text-xs sm:text-[13px] text-[#57534E] leading-relaxed line-clamp-2">
                           {item.caption}
                         </p>
                       </div>
-                    </figcaption>
-                  </figure>
+                      </figcaption>
+                    </div>
+                  </CinemaPhotoCard>
                 ))}
               </div>
             )}
@@ -2844,7 +2886,7 @@ export default function App() {
                       return (
                         <li
                           key={notice.id}
-                          className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 transition-colors hover:bg-[#FBF9F5]"
+                          className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-4 px-4 sm:px-6 py-4 sm:py-5 transition-all duration-150 hover:bg-[#FCF9F2] active:scale-[0.996]"
                         >
                           <button
                             type="button"
@@ -2916,36 +2958,29 @@ export default function App() {
         {/* ==================== 08. OFFICIAL BROCHURES & WORLI CAMPUS DESK ==================== */}
         <DownloadsAndCampusSection />
 
-        {/* ==================== PRIVACY & INSTITUTIONAL TRANSPARENCY ==================== */}
+        {/* ==================== PRIVACY & INSTITUTIONAL TRANSPARENCY (SLEEK STRIP) ==================== */}
         <section
           aria-label="Privacy Policy"
-          className="border-t border-[#0F1E36]/10 bg-[#F1ECE2]/70 py-12 sm:py-14"
+          className="border-t border-[#0F1E36]/10 bg-[#F1ECE2]/85 py-6 sm:py-7"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-lg border border-[#0F1E36]/12 bg-white px-6 py-7 sm:px-8 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#8B6B2E]">
-                  <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Privacy &amp; Data Transparency</span>
-                </div>
-                <h2 className="mt-2 font-serif text-2xl sm:text-[26px] font-semibold text-[#0F1E36]">
-                  Privacy Policy &amp; Campus Media Standards
-                </h2>
-                <p className="mt-2 text-sm text-[#57534E] leading-relaxed">
-                  This public DLLE portal requires no logins, uses zero advertising trackers, and
-                  details how offline PWA caching, public event photographs, and student attribution
-                  requests are handled.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={openPrivacyPage}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#0F1E36] px-5 py-2.5 text-sm font-semibold text-[#FBF9F5] hover:bg-[#193053] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <span>View Privacy Policy</span>
-                <ArrowRight className="h-4 w-4 text-[#E2C174] shrink-0" aria-hidden="true" />
-              </button>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3 max-w-3xl">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#8B6B2E]/30 bg-white text-[#8B6B2E]">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="text-xs sm:text-sm text-[#57534E] leading-relaxed">
+                <strong className="font-semibold text-[#0F1E36]">Privacy &amp; Campus Media Standards:</strong>{' '}
+                No logins, zero ad trackers, and full details on offline caching &amp; student media attribution.
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={openPrivacyPage}
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#0F1E36]/20 bg-white px-4 py-2 text-xs font-semibold text-[#0F1E36] hover:border-[#8B6B2E]/70 hover:bg-[#FCF9F2] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>Privacy Policy</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#8B6B2E] shrink-0" aria-hidden="true" />
+            </button>
           </div>
         </section>
       </main>
@@ -3042,13 +3077,29 @@ export default function App() {
               <div className="mt-4 flex flex-col gap-2.5">
                 <button
                   type="button"
+                  onClick={() => handleCopyEmail('footer-dlle-desk', OFFICIAL_DLLE_EMAIL)}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md border border-[#D4AF60]/40 bg-white/[0.06] px-4 py-2 text-xs font-semibold text-[#FBF9F5] hover:border-[#E2C174] hover:bg-white/[0.12] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  {copiedEmailId === 'footer-dlle-desk' ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#E2C174] shrink-0" aria-hidden="true" />
+                      <span>Email Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-[#E2C174] shrink-0" aria-hidden="true" />
+                      <span className="truncate">{OFFICIAL_DLLE_EMAIL}</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={handleSharePortal}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-[#D4AF60] px-4 py-2 text-xs font-semibold text-[#0F1E36] hover:bg-[#C89F4C] transition-colors cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-md bg-[#D4AF60] px-4 py-2 text-xs font-semibold text-[#0F1E36] hover:bg-[#C89F4C] active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Share Portal Link</span>
                 </button>
-                <PWAInstallButton variant="dark" />
               </div>
             </div>
           </div>

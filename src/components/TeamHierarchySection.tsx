@@ -21,8 +21,8 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const HIERARCHY_TABS: { id: HierarchyFilter; label: string }[] = [
   { id: 'All', label: 'All Tiers' },
   { id: 'Leadership & Faculty', label: 'Leadership & Faculty' },
-  { id: 'Student Managers', label: 'Student Managers' },
-  { id: 'Deputy Student Managers', label: 'Deputy S.M.' },
+  { id: 'Student Managers', label: 'Student Managers (SM)' },
+  { id: 'Deputy Student Managers', label: 'Deputy S.M. (DSM)' },
   { id: 'Student Executives', label: 'Student Executives' },
 ];
 
@@ -75,20 +75,6 @@ const EXECUTIVE_WING_META: Record<string, { shortLabel: string; description: str
 };
 
 const COUNCIL_SIGNATURE_TITLES: Record<string, string> = {
-  // Student Managers (8)
-  'tm-sm-1': 'Operations & Field Lead',
-  'tm-sm-2': 'Career Projects & Rosters',
-  'tm-sm-3': 'Enrollments & Awareness',
-  'tm-sm-4': 'Community Mobilization',
-  'tm-sm-5': 'Extension Reports & Audits',
-  'tm-sm-6': 'Senior Council & Liaison',
-  'tm-sm-7': 'Sustainability & Drives',
-  'tm-sm-8': 'Outreach & Cultural Lead',
-  // Deputy Student Managers (4)
-  'tm-dsm-2': 'Field Ops & Deployment',
-  'tm-dsm-3': 'Campus Events & Desk',
-  'tm-dsm-4': 'Route & Supply Logistics',
-  'tm-dsm-5': 'Squad Mentor & Workshops',
   // Documents & Tech Wing
   'tm-exec-docs-tech': 'Docs & Tech Architect',
   'tm-exec-puja-pal': 'Archive & Records Lead',
@@ -382,17 +368,26 @@ function ArchivalMemberCard({
   member,
   index,
   kicker,
+  mobileKicker,
+  designationCode,
   subtitle,
   showPortfolio = false,
+  variant = 'default',
   onInspectPhoto,
 }: {
   member: TeamMember;
   index: number;
   kicker: string;
+  mobileKicker?: string;
+  designationCode?: string;
   subtitle?: string;
   showPortfolio?: boolean;
+  variant?: 'default' | 'faculty' | 'sm' | 'dsm';
   onInspectPhoto: () => void;
 }) {
+  const isCouncilLead = variant === 'sm' || variant === 'dsm';
+  const hasWarmNameplate = isCouncilLead || variant === 'faculty';
+
   return (
     <motion.button
       type="button"
@@ -406,16 +401,30 @@ function ArchivalMemberCard({
       }}
       onClick={onInspectPhoto}
       aria-label={`View full portrait and details for ${member.name}, ${member.role}`}
-      className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#0F1E36]/12 bg-white text-center shadow-[0_4px_18px_-10px_rgba(15,30,54,0.14)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#8B6B2E]/65 hover:shadow-[0_22px_38px_-18px_rgba(15,30,54,0.24)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B2E] focus-visible:ring-offset-2"
+      className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border text-center transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B6B2E] focus-visible:ring-offset-2 ${
+        variant === 'sm'
+          ? 'border-[#8B6B2E]/28 bg-white shadow-[0_10px_28px_-14px_rgba(15,30,54,0.2)] hover:border-[#8B6B2E]/75 hover:shadow-[0_24px_42px_-16px_rgba(15,30,54,0.28)]'
+          : variant === 'dsm' || variant === 'faculty'
+            ? 'border-[#0F1E36]/18 bg-white shadow-[0_8px_24px_-14px_rgba(15,30,54,0.17)] hover:border-[#8B6B2E]/70 hover:shadow-[0_22px_38px_-16px_rgba(15,30,54,0.25)]'
+            : 'border-[#0F1E36]/12 bg-white shadow-[0_4px_18px_-10px_rgba(15,30,54,0.14)] hover:border-[#8B6B2E]/65 hover:shadow-[0_22px_38px_-18px_rgba(15,30,54,0.24)]'
+      }`}
     >
-      {/* Subtle Top Gold Accent Hairline on Hover */}
+      {/* Top Engraved Crest Hairline */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] origin-center scale-x-0 bg-gradient-to-r from-[#0F1E36] via-[#C69C45] to-[#0F1E36] transition-transform duration-300 ease-out group-hover:scale-x-100"
+        className={`pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] origin-center transition-transform duration-300 ease-out ${
+          variant === 'sm'
+            ? 'scale-x-100 bg-gradient-to-r from-[#0F1E36] via-[#D4AF60] to-[#0F1E36]'
+            : variant === 'faculty'
+              ? 'scale-x-100 bg-gradient-to-r from-[#0F1E36]/80 via-[#C69C45]/90 to-[#0F1E36]/80'
+              : variant === 'dsm'
+                ? 'scale-x-100 bg-gradient-to-r from-[#8B6B2E]/50 via-[#0F1E36] to-[#8B6B2E]/50'
+                : 'scale-x-0 bg-gradient-to-r from-[#0F1E36] via-[#C69C45] to-[#0F1E36] group-hover:scale-x-100'
+        }`}
       />
 
       {/* Full-Size Uncropped Portrait (Zero Text Blocking the Photo!) */}
-      <div className="relative w-full overflow-hidden border-b border-[#0F1E36]/8">
+      <div className="relative w-full overflow-hidden border-b border-[#0F1E36]/10">
         <FullPortraitFrame
           src={member.photo}
           alt={member.name}
@@ -431,31 +440,52 @@ function ArchivalMemberCard({
         </span>
       </div>
 
-      {/* Warm Crisp Nameplate Beneath Portrait */}
-      <div className="flex flex-1 flex-col justify-center px-2.5 py-3 sm:px-4 sm:py-4">
-        <div className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-0">
-          <span
-            aria-hidden="true"
-            className="hidden sm:block h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
-          />
-          <p className="font-mono text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.09em] sm:tracking-[0.13em] text-[#8B6B2E] truncate">
-            {kicker}
-          </p>
-          <span
-            aria-hidden="true"
-            className="hidden sm:block h-px w-3 shrink-0 bg-[#C69C45]/55 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
-          />
+      {/* Warm Crisp Archival Nameplate Beneath Portrait */}
+      <div
+        className={`flex flex-1 flex-col justify-between px-2.5 py-3 sm:px-4 sm:py-4 ${
+          hasWarmNameplate ? 'bg-gradient-to-b from-[#FCF9F2] to-white' : ''
+        }`}
+      >
+        <div>
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2 min-w-0">
+            <span
+              aria-hidden="true"
+              className="hidden sm:block h-px w-3 shrink-0 bg-[#C69C45]/60 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
+            />
+            <p className="font-mono text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] sm:tracking-[0.12em] text-[#8B6B2E] truncate">
+              {designationCode && (
+                <span className="font-bold text-[#0F1E36]">{designationCode} · </span>
+              )}
+              {mobileKicker ? (
+                <>
+                  <span className="sm:hidden">{mobileKicker}</span>
+                  <span className="hidden sm:inline">{kicker}</span>
+                </>
+              ) : (
+                kicker
+              )}
+            </p>
+            <span
+              aria-hidden="true"
+              className="hidden sm:block h-px w-3 shrink-0 bg-[#C69C45]/60 transition-all duration-300 group-hover:w-5 group-hover:bg-[#8B6B2E]"
+            />
+          </div>
+          <h4 className="mt-1 sm:mt-1.5 font-serif text-[14.5px] sm:text-lg font-semibold leading-snug text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
+            {member.name}
+          </h4>
+          {subtitle && (
+            <p className="mt-0.5 font-mono text-[9.5px] sm:text-[10.5px] font-medium uppercase tracking-[0.09em] sm:tracking-[0.12em] text-[#57534E]/85 truncate">
+              {subtitle}
+            </p>
+          )}
         </div>
-        <h4 className="mt-1 sm:mt-1.5 font-serif text-[14.5px] sm:text-lg font-semibold leading-snug text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
-          {member.name}
-        </h4>
-        {subtitle && (
-          <p className="mt-0.5 font-mono text-[9.5px] sm:text-[10.5px] font-medium uppercase tracking-[0.09em] sm:tracking-[0.12em] text-[#57534E]/80 truncate">
-            {subtitle}
-          </p>
-        )}
+
         {showPortfolio && (
-          <p className="mt-1.5 hidden sm:line-clamp-2 text-xs leading-relaxed text-[#57534E]">
+          <p
+            className={`hidden sm:line-clamp-2 text-xs leading-relaxed text-[#57534E] ${
+              hasWarmNameplate ? 'mt-2.5 border-t border-[#0F1E36]/8 pt-2.5' : 'mt-1.5'
+            }`}
+          >
             {member.portfolio}
           </p>
         )}
@@ -590,7 +620,7 @@ function MemberLightbox({
               <div className="inline-flex max-w-full rounded-xl bg-[#FBF9F5] p-2 sm:p-2.5 border border-[#D4AF60]/45 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.85)]">
                 <div className="overflow-hidden rounded-lg bg-[#0A1426] flex items-center justify-center">
                   {safeSrc ? (
-                    <div className="h-[52dvh] sm:h-[58dvh] w-[80vw] sm:w-[480px] max-w-[680px]">
+                    <div className="h-[58dvh] sm:h-[66dvh] w-[88vw] sm:w-[560px] lg:w-[680px] max-w-[92vw]">
                       <ProtectedPortrait
                         src={safeSrc}
                         alt={current.name}
@@ -608,9 +638,13 @@ function MemberLightbox({
 
               <div className="mt-5 w-full max-w-2xl text-center px-2">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#E2C174]">
-                  {COUNCIL_SIGNATURE_TITLES[current.id]
-                    ? `${COUNCIL_SIGNATURE_TITLES[current.id]} · ${current.streamOrDept}`
-                    : `${current.role}${current.streamOrDept ? ` · ${current.streamOrDept}` : ''}`}
+                  {current.group === 'Student Managers'
+                    ? `S.M. · Student Manager${current.streamOrDept ? ` · ${current.streamOrDept}` : ''}`
+                    : current.group === 'Deputy Student Managers'
+                      ? `D.S.M. · Deputy Student Manager${current.streamOrDept ? ` · ${current.streamOrDept}` : ''}`
+                      : COUNCIL_SIGNATURE_TITLES[current.id]
+                        ? `${COUNCIL_SIGNATURE_TITLES[current.id]} · ${current.streamOrDept}`
+                        : `${current.role}${current.streamOrDept ? ` · ${current.streamOrDept}` : ''}`}
                 </p>
                 <h3 className="mt-1.5 font-serif text-2xl sm:text-3xl font-semibold text-[#FBF9F5] leading-snug">
                   {current.name}
@@ -861,7 +895,7 @@ export function TeamHierarchySection({
                 <TierMasthead
                   tierNo="02"
                   title="DLLE Unit Conveners"
-                  subtitle="Official University of Mumbai DLLE liaison, academic governance, and unit mentorship."
+                  subtitle="Official University of Mumbai DLLE coordination, academic governance, and unit mentorship."
                   count={tiers.conveners.length}
                 />
                 <div className="mx-auto max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 items-stretch">
@@ -899,6 +933,7 @@ export function TeamHierarchySection({
                       index={idx}
                       kicker={member.role}
                       showPortfolio
+                      variant="faculty"
                       onInspectPhoto={() =>
                         setLightboxState({
                           groupTitle: 'DLLE Faculty Committee',
@@ -928,8 +963,12 @@ export function TeamHierarchySection({
                       key={member.id}
                       member={member}
                       index={idx}
-                      kicker={COUNCIL_SIGNATURE_TITLES[member.id] ?? member.role}
+                      designationCode="S.M."
+                      kicker="Student Manager"
+                      mobileKicker="Student Mgr"
                       subtitle={member.streamOrDept}
+                      showPortfolio
+                      variant="sm"
                       onInspectPhoto={() =>
                         setLightboxState({
                           groupTitle: 'Student Managers (S.M.)',
@@ -959,8 +998,12 @@ export function TeamHierarchySection({
                       key={member.id}
                       member={member}
                       index={idx}
-                      kicker={COUNCIL_SIGNATURE_TITLES[member.id] ?? member.role}
+                      designationCode="D.S.M."
+                      kicker="Deputy Student Manager"
+                      mobileKicker="Deputy S.M."
                       subtitle={member.streamOrDept}
+                      showPortfolio
+                      variant="dsm"
                       onInspectPhoto={() =>
                         setLightboxState({
                           groupTitle: 'Deputy Student Managers (D.S.M.)',
@@ -1080,12 +1123,12 @@ export function TeamHierarchySection({
                             type="button"
                             onClick={() => toggleWing(wing.name)}
                             aria-expanded={!isCollapsed}
-                            className="group flex w-full items-end justify-between gap-4 border-b border-[#0F1E36]/14 pb-3.5 text-left transition-colors hover:border-[#8B6B2E]/55 cursor-pointer"
+                            className="group relative flex w-full items-end justify-between gap-4 border-b border-[#0F1E36]/14 pb-3.5 text-left transition-colors hover:border-[#8B6B2E]/65 cursor-pointer"
                           >
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                                 <span className="font-mono text-xs font-semibold tracking-[0.14em] text-[#8B6B2E] tabular-nums">
-                                  {wing.wingNo}.
+                                  {wing.wingNo} /
                                 </span>
                                 <h4 className="font-serif text-xl sm:text-2xl font-semibold text-[#0F1E36] group-hover:text-[#8B6B2E] transition-colors">
                                   {wing.name}
@@ -1101,13 +1144,19 @@ export function TeamHierarchySection({
                                 {wing.members.length}{' '}
                                 {wing.members.length === 1 ? 'Executive' : 'Executives'}
                               </span>
-                              <ChevronDown
-                                className={`h-4 w-4 text-[#8B6B2E] transition-transform duration-250 ease-out ${
-                                  isCollapsed ? '-rotate-90' : 'rotate-0'
-                                }`}
-                                aria-hidden="true"
-                              />
+                              <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[#0F1E36]/12 bg-white text-[#8B6B2E] transition-colors group-hover:border-[#8B6B2E]/55 group-hover:bg-[#FCF9F2]">
+                                <ChevronDown
+                                  className={`h-4 w-4 transition-transform duration-250 ease-out ${
+                                    isCollapsed ? '-rotate-90' : 'rotate-0'
+                                  }`}
+                                  aria-hidden="true"
+                                />
+                              </span>
                             </div>
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute bottom-[-1px] left-0 h-[2px] w-16 bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-transparent transition-all duration-300 group-hover:w-28"
+                            />
                           </button>
 
                           <AnimatePresence initial={false}>

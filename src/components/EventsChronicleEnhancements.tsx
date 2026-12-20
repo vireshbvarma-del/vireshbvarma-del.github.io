@@ -1,4 +1,5 @@
 import { ArrowUpRight, Calendar, MapPin } from 'lucide-react';
+import { motion } from 'motion/react';
 import { EventCategory, EventItem } from '../data/dlleData';
 import { EditorialImage } from './EditorialImage';
 import { RevealOnScroll } from './HeritageDecor';
@@ -42,9 +43,9 @@ export function EventPulseSummaryCard({
   const showHoursMetric = totalParticipants === 0 && totalCreditHours > 0;
 
   return (
-    <div className="mt-8 overflow-hidden rounded-lg border border-[#0F1E36]/15 bg-white shadow-xs">
+    <div className="mt-8 overflow-hidden rounded-xl border border-[#0F1E36]/15 bg-white shadow-[0_12px_32px_-20px_rgba(15,30,54,0.22)]">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: Collegiate Navy Tally & Clean Progress Ring */}
+        {/* Left: Collegiate Navy Tally & Animated Gold Completion Ring */}
         <div className="lg:col-span-5 heritage-navy-plaque text-[#FBF9F5] p-6 sm:p-7 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
@@ -59,7 +60,7 @@ export function EventPulseSummaryCard({
               </p>
             </div>
 
-            {/* Clean Heritage Gold Completion Ring */}
+            {/* Animated Heritage Gold Completion Ring */}
             <div className="relative h-20 w-20 shrink-0 hidden sm:block">
               <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle
@@ -70,7 +71,7 @@ export function EventPulseSummaryCard({
                   stroke="rgba(255, 255, 255, 0.14)"
                   strokeWidth="5"
                 />
-                <circle
+                <motion.circle
                   cx="42"
                   cy="42"
                   r={r}
@@ -79,8 +80,10 @@ export function EventPulseSummaryCard({
                   strokeWidth="5"
                   strokeLinecap="round"
                   strokeDasharray={circumference}
-                  strokeDashoffset={dashOffset}
-                  className="transition-all duration-300"
+                  initial={{ strokeDashoffset: circumference }}
+                  whileInView={{ strokeDashoffset: dashOffset }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
                 />
               </svg>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">

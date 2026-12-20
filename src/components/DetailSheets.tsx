@@ -15,24 +15,27 @@ import { EditorialImage } from './EditorialImage';
 const PHOTO_STAGE_VARIANTS = {
   enter: (dir: number) => ({
     opacity: 0,
-    x: dir > 0 ? 22 : -22,
-    scale: 0.985,
+    x: dir > 0 ? 48 : -48,
+    scale: 0.95,
+    filter: 'blur(4px)',
   }),
   center: {
     opacity: 1,
     x: 0,
     scale: 1,
+    filter: 'blur(0px)',
   },
   exit: (dir: number) => ({
     opacity: 0,
-    x: dir > 0 ? -22 : 22,
-    scale: 0.985,
+    x: dir > 0 ? -48 : 48,
+    scale: 0.95,
+    filter: 'blur(4px)',
   }),
 };
 
 const PHOTO_STAGE_TRANSITION = {
-  duration: 0.24,
-  ease: [0.22, 1, 0.36, 1] as const,
+  duration: 0.34,
+  ease: [0.16, 1, 0.3, 1] as const,
 };
 
 function useModalLock(isOpen: boolean, onClose: () => void) {
@@ -302,7 +305,7 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="relative flex max-h-[92dvh] w-full sm:max-w-2xl flex-col rounded-t-3xl sm:rounded-2xl bg-[#FBF9F5] border border-[#D4AF60]/35 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] overflow-hidden"
+            className="relative flex max-h-[94dvh] w-full sm:max-w-3xl lg:max-w-4xl flex-col rounded-t-3xl sm:rounded-2xl bg-[#FBF9F5] border border-[#D4AF60]/35 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Collegiate Navy & Brushed Gold Masthead */}
@@ -371,7 +374,8 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
                             alt={`${event.title} — Photo ${photoIdx + 1}`}
                             title={event.title}
                             priority
-                            className="aspect-[16/9] w-full rounded-xl"
+                            className="aspect-[16/10] sm:aspect-[16/9] max-h-[62dvh] w-full rounded-xl"
+                            imgClassName="object-cover"
                           />
                         </motion.div>
                       </AnimatePresence>
@@ -656,18 +660,24 @@ export function GalleryLightbox({
   const lightboxPhotoVariants = {
     enter: (dir: number) => ({
       opacity: 0,
-      x: prefersReducedMotion ? 0 : dir > 0 ? 14 : -14,
-      scale: prefersReducedMotion ? 1 : 0.985,
+      x: prefersReducedMotion ? 0 : dir > 0 ? 110 : -110,
+      scale: prefersReducedMotion ? 1 : 0.88,
+      rotateY: prefersReducedMotion ? 0 : dir > 0 ? -12 : 12,
+      filter: prefersReducedMotion ? 'none' : 'blur(8px)',
     }),
     center: {
       opacity: 1,
       x: 0,
       scale: 1,
+      rotateY: 0,
+      filter: 'blur(0px)',
     },
     exit: (dir: number) => ({
       opacity: 0,
-      x: prefersReducedMotion ? 0 : dir > 0 ? -14 : 14,
-      scale: prefersReducedMotion ? 1 : 0.985,
+      x: prefersReducedMotion ? 0 : dir > 0 ? -110 : 110,
+      scale: prefersReducedMotion ? 1 : 0.88,
+      rotateY: prefersReducedMotion ? 0 : dir > 0 ? 12 : -12,
+      filter: prefersReducedMotion ? 'none' : 'blur(8px)',
     }),
   };
 
@@ -745,19 +755,19 @@ export function GalleryLightbox({
           </div>
 
           {/* Main Museum-Matted Photograph Stage */}
-          <div className="relative flex flex-1 items-center justify-center p-4 sm:px-16 sm:py-6 overflow-y-auto">
+          <div className="relative flex flex-1 min-h-0 items-center justify-center px-2 py-2 sm:px-14 sm:py-3 overflow-hidden">
             {items.length > 1 && (
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous photograph"
-                className="hidden sm:flex absolute left-4 lg:left-7 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/40 bg-[#0A1426]/75 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
+                className="hidden sm:flex absolute left-3 lg:left-6 z-10 h-12 w-12 items-center justify-center rounded-full border border-[#D4AF60]/45 bg-[#0A1426]/80 text-[#E5C67A] backdrop-blur-md hover:bg-[#132645] hover:border-[#F0D58F] transition-all cursor-pointer"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
 
-            <div className="max-h-full max-w-4xl w-full flex flex-col items-center">
+            <div className="h-full max-w-6xl w-full flex flex-col items-center justify-center min-h-0 [perspective:1200px]">
               <AnimatePresence mode="wait" custom={direction}>
                 <motion.div
                   key={`${current.id}-${activeIndex}`}
@@ -767,32 +777,42 @@ export function GalleryLightbox({
                   animate="center"
                   exit="exit"
                   transition={{
-                    duration: prefersReducedMotion ? 0.08 : 0.28,
-                    ease: [0.22, 1, 0.36, 1],
+                    duration: prefersReducedMotion ? 0.08 : 0.42,
+                    ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="w-full flex flex-col items-center"
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="w-full h-full flex flex-col items-center justify-center min-h-0 will-change-transform"
                 >
-                  {/* Warm Museum Archival Paper Mat Frame */}
-                  <div className="w-full rounded-2xl bg-[#FBF9F5] p-2 sm:p-2.5 border border-[#D4AF60]/45 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.85)]">
-                    <div className="overflow-hidden rounded-xl bg-[#071122]">
-                      <EditorialImage
-                        src={current.image}
-                        alt={current.title}
-                        title={current.title}
-                        priority
-                        className="w-full max-h-[50dvh] sm:max-h-[58dvh] aspect-[4/3] sm:aspect-[16/10]"
-                      />
+                  {/* Large Full-Presence Exhibition Frame */}
+                  <div className="w-full flex-1 min-h-0 flex items-center justify-center rounded-2xl bg-[#FBF9F5] p-1.5 sm:p-2 border border-[#D4AF60]/50 shadow-[0_38px_90px_-18px_rgba(0,0,0,0.9)]">
+                    <div className="relative h-full w-full overflow-hidden rounded-xl bg-[#071122] flex items-center justify-center">
+                      <motion.div
+                        key={`lb-zoom-${current.id}-${activeIndex}`}
+                        initial={prefersReducedMotion ? false : { scale: 1.07 }}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+                        className="h-full w-full flex items-center justify-center"
+                      >
+                        <EditorialImage
+                          src={current.image}
+                          alt={current.title}
+                          title={current.title}
+                          priority
+                          className="h-full w-full bg-[#071122]"
+                          imgClassName="!object-contain"
+                        />
+                      </motion.div>
                     </div>
                   </div>
 
-                  <div className="mt-4 w-full text-left sm:text-center max-w-2xl px-1">
-                    <h3 className="font-serif text-lg sm:text-2xl font-semibold text-[#FBF9F5] leading-snug">
+                  <div className="mt-2.5 sm:mt-3 w-full text-left sm:text-center max-w-3xl px-2 shrink-0">
+                    <h3 className="font-serif text-base sm:text-xl font-semibold text-[#FBF9F5] leading-snug line-clamp-1 sm:line-clamp-2">
                       {current.title}
                     </h3>
-                    <p className="mt-1 text-xs sm:text-sm text-[#FBF9F5]/78 leading-relaxed">
+                    <p className="mt-0.5 text-xs sm:text-[13px] text-[#FBF9F5]/78 leading-snug line-clamp-2">
                       {current.caption}
                     </p>
-                    <p className="mt-1.5 font-mono text-[11px] text-[#E5C67A]/90">
+                    <p className="mt-1 font-mono text-[10.5px] sm:text-[11px] text-[#E5C67A]/90 truncate">
                       {current.location} · {current.date} · {current.category}
                     </p>
                   </div>
@@ -814,8 +834,8 @@ export function GalleryLightbox({
 
           {/* Interactive Bottom Thumbnail Filmstrip (Desktop + Mobile) */}
           {items.length > 1 && (
-            <div className="border-t border-white/10 bg-[#050B16]/90 px-4 py-3 pb-safe shrink-0">
-              <div className="mx-auto max-w-4xl flex items-center gap-2 overflow-x-auto no-scrollbar justify-start sm:justify-center">
+            <div className="border-t border-white/10 bg-[#050B16]/90 px-4 py-2.5 pb-safe shrink-0">
+              <div className="mx-auto max-w-6xl flex items-center gap-2 overflow-x-auto no-scrollbar justify-start sm:justify-center">
                 {items.map((item, idx) => {
                   const selected = idx === activeIndex;
                   return (
@@ -826,7 +846,7 @@ export function GalleryLightbox({
                       onClick={() => jumpToIndex(idx)}
                       aria-label={`View photo ${idx + 1}: ${item.title}`}
                       aria-current={selected ? 'true' : undefined}
-                      className={`relative h-12 w-16 sm:h-14 sm:w-20 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
+                      className={`relative h-14 w-20 sm:h-16 sm:w-24 shrink-0 overflow-hidden rounded-lg border transition-all cursor-pointer ${
                         selected
                           ? 'border-[#E5C67A] ring-2 ring-[#E5C67A]/45 opacity-100 scale-[1.04]'
                           : 'border-white/15 opacity-55 hover:opacity-90'

@@ -2741,7 +2741,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Leadership & Faculty',
     streamOrDept: 'DLLE Unit Leadership',
     portfolio:
-      'Official University of Mumbai DLLE liaison steering annual unit governance, extension standards, and certification excellence.',
+      'Official University of Mumbai DLLE convener steering annual unit governance, extension standards, and certification excellence.',
     officeHours: 'DLLE Desk · Mon – Sat · 10:00 AM – 04:00 PM',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/convener_kailas_kagade.jpg',
@@ -2886,7 +2886,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     group: 'Student Managers',
     streamOrDept: 'TYBCOM',
     portfolio:
-      'Providing senior council mentorship, strategic unit planning, and inter-collegiate University of Mumbai liaison.',
+      'Providing senior council mentorship, strategic unit planning, and inter-collegiate University of Mumbai coordination.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
     photo: '/src/assets/images/sm_moksham_jain.jpg',
@@ -3246,8 +3246,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
       'Planning transport schedules, outdoor drive supplies, and seamless backstage operational support across all wings.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
-    photo: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_11.43.50_PM_0be364c0.jpeg',
-    photoPosition: 'object-[50%_15%]',
+    photo: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.27.57_PM_55923b24.jpeg',
+    photoPosition: 'object-top',
   },
   {
     id: 'tm-exec-om',

@@ -21,6 +21,7 @@ export function FeaturedEventCarousel({
   sharedEventId,
 }: FeaturedEventCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
@@ -39,6 +40,7 @@ export function FeaturedEventCarousel({
     if (prefersReduced) return;
 
     const timer = window.setInterval(() => {
+      setDirection(1);
       setActiveIndex((prev) => (prev + 1) % slideCount);
     }, 6500);
 
@@ -50,8 +52,14 @@ export function FeaturedEventCarousel({
   const current = events[safeIndex];
   const isShared = sharedEventId === current.id;
 
-  const goPrev = () => setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
-  const goNext = () => setActiveIndex((prev) => (prev + 1) % slideCount);
+  const goPrev = () => {
+    setDirection(-1);
+    setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
+  };
+  const goNext = () => {
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % slideCount);
+  };
 
   const borderAccent =
     themeMode === 'convocation'
@@ -87,26 +95,35 @@ export function FeaturedEventCarousel({
           className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2.5px] origin-left scale-x-0 bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#8B6B2E] transition-transform duration-300 ease-out group-hover/featured:scale-x-100 motion-reduce:transition-none"
         />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" custom={direction}>
           <motion.article
             key={current.id}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            custom={direction}
+            initial={{ opacity: 0, x: direction > 0 ? 28 : -28 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction > 0 ? -28 : 28 }}
+            transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
             onClick={() => onSelectEvent(current)}
             className="group grid grid-cols-1 lg:grid-cols-12 cursor-pointer"
           >
-            {/* Left: Framed Event Photograph with Contrast Scrim */}
+            {/* Left: Framed Event Photograph with Contrast Scrim & Ken Burns Settle */}
             <div className="relative lg:col-span-6 heritage-navy-plaque p-3 sm:p-4 flex">
               <div className="relative flex-1 overflow-hidden rounded-md border border-[#D4AF60]/25 bg-[#0B1424]">
-                <EditorialImage
-                  src={current.image!}
-                  alt={current.title}
-                  title={current.title}
-                  priority
-                  className="aspect-[4/3] lg:aspect-auto lg:h-full w-full min-h-[250px] lg:min-h-[360px] transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
-                />
+                <motion.div
+                  key={`kb-${current.id}`}
+                  initial={{ scale: 1.07 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="h-full w-full"
+                >
+                  <EditorialImage
+                    src={current.image!}
+                    alt={current.title}
+                    title={current.title}
+                    priority
+                    className="aspect-[4/3] lg:aspect-auto lg:h-full w-full min-h-[250px] lg:min-h-[360px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06] motion-reduce:transform-none"
+                  />
+                </motion.div>
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#091220]/85 via-[#091220]/15 to-transparent"
@@ -118,7 +135,7 @@ export function FeaturedEventCarousel({
                   </div>
                 )}
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 sm:px-5 py-3 text-[#FBF9F5]">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 sm:px-5 py-3.5 text-[#FBF9F5]">
                   <span className="font-mono text-xs text-[#E2C174] tabular-nums">
                     {current.status} · {current.category}
                   </span>
@@ -126,6 +143,25 @@ export function FeaturedEventCarousel({
                     {current.date}
                   </span>
                 </div>
+
+                {/* Auto-advance Gold Progress Line */}
+                {slideCount > 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/15"
+                  >
+                    <motion.span
+                      key={`timer-${safeIndex}-${paused ? 'p' : 'r'}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: paused ? 0 : 1 }}
+                      transition={{
+                        duration: paused ? 0.12 : 6.5,
+                        ease: 'linear',
+                      }}
+                      className="block h-full w-full origin-left bg-gradient-to-r from-[#8B6B2E] via-[#D4AF60] to-[#F4DE9D]"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -216,7 +252,10 @@ export function FeaturedEventCarousel({
                   role="tab"
                   aria-selected={active}
                   aria-label={`View featured event ${idx + 1}: ${ev.title}`}
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => {
+                    setDirection(idx >= safeIndex ? 1 : -1);
+                    setActiveIndex(idx);
+                  }}
                   className="flex min-h-[40px] items-center px-1 cursor-pointer"
                 >
                   <span

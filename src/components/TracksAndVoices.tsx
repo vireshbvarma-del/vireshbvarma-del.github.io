@@ -171,13 +171,23 @@ export function TracksGuideSection() {
                     key={cat}
                     type="button"
                     onClick={() => handleSelectCategory(cat)}
-                    className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`relative min-h-[40px] rounded-md px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#D4AF60] text-[#0F1E36]'
+                        ? 'text-[#0F1E36]'
                         : 'border border-white/15 bg-white/[0.05] text-[#FBF9F5]/80 hover:border-[#D4AF60]/45 hover:text-white'
                     }`}
                   >
-                    {cat === 'All' ? 'All Categories (10)' : cat}
+                    {active && (
+                      <motion.span
+                        layoutId="track-category-active"
+                        transition={{ type: 'spring', stiffness: 440, damping: 35 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-md bg-[#D4AF60]"
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {cat === 'All' ? 'All Categories (10)' : cat}
+                    </span>
                   </button>
                 );
               })}
@@ -198,34 +208,44 @@ export function TracksGuideSection() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCode(track.code)}
-                  className={`min-h-[40px] rounded-md px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`relative min-h-[40px] rounded-md px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors active:scale-[0.97] cursor-pointer ${
                     active
-                      ? 'bg-[#FBF9F5] text-[#0F1E36]'
+                      ? 'text-[#0F1E36]'
                       : 'border border-white/15 bg-white/[0.05] text-[#FBF9F5]/82 hover:border-[#D4AF60]/50 hover:text-white'
                   }`}
                 >
-                  <span
-                    className={`font-mono text-[11px] mr-1.5 ${
-                      active ? 'text-[#8B6B2E]' : 'text-[#E2C174]'
-                    }`}
-                  >
-                    {track.code}
+                  {active && (
+                    <motion.span
+                      layoutId="track-tab-active"
+                      transition={{ type: 'spring', stiffness: 430, damping: 34 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-md bg-[#FBF9F5] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    <span
+                      className={`font-mono text-[11px] mr-1.5 ${
+                        active ? 'text-[#8B6B2E]' : 'text-[#E2C174]'
+                      }`}
+                    >
+                      {track.code}
+                    </span>
+                    <span>{track.name}</span>
                   </span>
-                  <span>{track.name}</span>
                 </button>
               );
             })}
           </div>
 
           {/* Crisp Warm-Parchment Sheet over Deep Navy */}
-          <div className="relative mt-5 overflow-hidden rounded-lg border border-[#D4AF60]/35 bg-[#FBF9F5] text-[#1A1A1A] p-6 sm:p-9">
+          <div className="relative mt-5 overflow-hidden rounded-xl border border-[#D4AF60]/40 bg-[#FBF9F5] text-[#1A1A1A] p-6 sm:p-9 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.6)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTrack.code}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16, ease: 'easeOut' }}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10"
               >
                 <div className="lg:col-span-5 flex flex-col justify-between">

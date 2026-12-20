@@ -56,10 +56,10 @@ export function EditorialImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#ECE6DA] ${className}`}>
+    <div className={`editorial-photo-sheen relative overflow-hidden bg-[#ECE6DA] ${className}`}>
       {!loaded && (
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#EFEAE0] via-[#E7DFD2] to-[#EFEAE0] animate-pulse motion-reduce:animate-none"
+          className="editorial-shimmer pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-br from-[#EFEAE0] via-[#E7DFD2] to-[#EFEAE0]"
           aria-hidden="true"
         />
       )}
@@ -73,10 +73,10 @@ export function EditorialImage({
         decoding={priority ? 'sync' : 'async'}
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={`h-full w-full object-cover will-change-[opacity,filter,transform] transition-[opacity,filter,transform] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`h-full w-full object-cover will-change-[opacity,filter,transform] transition-[opacity,filter,transform] duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           loaded
-            ? 'opacity-100 blur-0 scale-100'
-            : 'opacity-0 blur-[6px] scale-[1.025] motion-reduce:blur-none motion-reduce:scale-100'
+            ? 'opacity-100 blur-0 scale-100 saturate-100'
+            : 'opacity-0 blur-[10px] scale-[1.06] saturate-[0.72] motion-reduce:blur-none motion-reduce:scale-100 motion-reduce:saturate-100'
         } ${imgClassName}`}
       />
     </div>
