@@ -1,26 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  Award,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Compass,
-  Copy,
-  Download,
   MapPin,
   Pause,
   Play,
-  RotateCcw,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EventItem } from '../data/dlleData';
-import { DLLE_LOGO, HINDUJA_LOGO } from './HeritageDecor';
 import { sanitizeImageUrl } from '../lib/imageUtils';
 
-type StudioTab = 'atlas' | 'keepsake';
 type AtlasCycle = '2025–26' | '2026–27';
-type CardEdition = 'navy' | 'ivory';
 
 interface MumbaiLandmark {
   id: string;
@@ -459,145 +450,21 @@ const MUMBAI_LANDMARKS_2526: MumbaiLandmark[] = [
   },
 ];
 
-const STREAM_OPTIONS = [
-  'FYBCOM',
-  'SYBCOM',
-  'TYBCOM',
-  'BAF',
-  'BMS',
-  'BBI',
-  'BFM',
-  'BAMMC',
-  'BSc IT',
-  'Alumni / Guest',
-] as const;
-
-const WING_OPTIONS = [
-  'DLLE Volunteer',
-  'Documents & Tech Wing',
-  'Social Media Wing',
-  'Creatives & Design Wing',
-  'Discipline Wing',
-  'Logistics & Operations Wing',
-  'Marketing & PR Wing',
-  'Finance Wing',
-  'Events Wing',
-  'Anchoring Wing',
-] as const;
-
-const PLEDGE_OPTIONS = [
-  'Reach to Unreached — learning through purposeful civic service across Mumbai.',
-  'Committed to keeping Mumbai’s beaches and neighbourhoods clean & plastic-free.',
-  'Dedicated to inclusive education, youth leadership, and community upliftment.',
-  'Proudly representing K.P.B. Hinduja College DLLE in the 2026–27 academic cycle.',
-] as const;
-
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
-
-function computeKeepsakeSerial(name: string, stream: string, wing: string): string {
-  const seed = `${name.trim().toUpperCase()}|${stream}|${wing}|2627`;
-  let hash = 2166136261;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash ^= seed.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const code = String(Math.abs(hash) % 9000 + 1000);
-  return `KPB-DLLE-2627-${code}`;
-}
-
-function loadCanvasImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
-
-function drawRoundedRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function wrapCanvasText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
-  maxLines: number
-): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-  return lines;
-}
 
 interface SpecialShowcaseStudioProps {
   events: EventItem[];
   onOpenEvent: (event: EventItem) => void;
-  onNotify: (message: string) => void;
 }
 
 export function SpecialShowcaseStudio({
   events,
   onOpenEvent,
-  onNotify,
 }: SpecialShowcaseStudioProps) {
-  const [activeTab, setActiveTab] = useState<StudioTab>('atlas');
-
   // Atlas state
   const [atlasCycle, setAtlasCycle] = useState<AtlasCycle>('2025–26');
   const [selectedLandmarkIdx, setSelectedLandmarkIdx] = useState<number>(9); // Start on Hinduja College HQ (2025–26)
   const [tourPlaying, setTourPlaying] = useState<boolean>(false);
-
-  // Keepsake Pass Studio state
-  const [holderName, setHolderName] = useState<string>('');
-  const [stream, setStream] = useState<string>('SYBCOM');
-  const [wing, setWing] = useState<string>('DLLE Volunteer');
-  const [pledgeIdx, setPledgeIdx] = useState<number>(0);
-  const [edition, setEdition] = useState<CardEdition>('navy');
-  const [downloading, setDownloading] = useState<boolean>(false);
-  const [copiedPledge, setCopiedPledge] = useState<boolean>(false);
-
-  // 3D Tilt state
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number; gx: number; gy: number; active: boolean }>({
-    rx: 0,
-    ry: 0,
-    gx: 50,
-    gy: 35,
-    active: false,
-  });
 
   const activeLandmarks =
     atlasCycle === '2025–26' ? MUMBAI_LANDMARKS_2526 : MUMBAI_LANDMARKS;
@@ -630,12 +497,12 @@ export function SpecialShowcaseStudio({
 
   // Guided Tour auto-advance
   useEffect(() => {
-    if (!tourPlaying || activeTab !== 'atlas') return;
+    if (!tourPlaying) return;
     const timer = window.setInterval(() => {
       setSelectedLandmarkIdx((prev) => (prev + 1) % activeLandmarks.length);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [tourPlaying, activeTab, activeLandmarks.length]);
+  }, [tourPlaying, activeLandmarks.length]);
 
   const goPrevLandmark = () => {
     setTourPlaying(false);
@@ -667,346 +534,29 @@ export function SpecialShowcaseStudio({
     return `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
   }, [activeLandmark, hubLandmark]);
 
-  const displayName = holderName.trim() || 'Hinduja DLLE Volunteer';
-  const activePledge = PLEDGE_OPTIONS[pledgeIdx] ?? PLEDGE_OPTIONS[0];
-  const keepsakeSerial = useMemo(
-    () => computeKeepsakeSerial(displayName, stream, wing),
-    [displayName, stream, wing]
-  );
-
-  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const ry = (px - 0.5) * 14;
-    const rx = (0.5 - py) * 12;
-    setTilt({
-      rx,
-      ry,
-      gx: Math.round(px * 100),
-      gy: Math.round(py * 100),
-      active: true,
-    });
-  };
-
-  const handleCardPointerLeave = () => {
-    setTilt({ rx: 0, ry: 0, gx: 50, gy: 35, active: false });
-  };
-
-  const handleDownloadKeepsakePng = useCallback(async () => {
-    setDownloading(true);
-    try {
-      const width = 1400;
-      const height = 884;
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas unavailable');
-
-      const isNavy = edition === 'navy';
-
-      // Base card rounded background
-      drawRoundedRectPath(ctx, 0, 0, width, height, 36);
-      ctx.clip();
-
-      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-      if (isNavy) {
-        bgGrad.addColorStop(0, '#0E1E38');
-        bgGrad.addColorStop(0.55, '#091529');
-        bgGrad.addColorStop(1, '#060E1D');
-      } else {
-        bgGrad.addColorStop(0, '#FDFBF7');
-        bgGrad.addColorStop(0.55, '#F6F0E4');
-        bgGrad.addColorStop(1, '#EDE3D2');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Subtle atmospheric golden sheen
-      const sheen = ctx.createRadialGradient(width * 0.82, height * 0.16, 40, width * 0.82, height * 0.16, 620);
-      sheen.addColorStop(0, isNavy ? 'rgba(212, 175, 96, 0.22)' : 'rgba(139, 107, 46, 0.13)');
-      sheen.addColorStop(1, 'rgba(212, 175, 96, 0)');
-      ctx.fillStyle = sheen;
-      ctx.fillRect(0, 0, width, height);
-
-      // Outer & inner museum-grade engraved gold double frame
-      ctx.strokeStyle = isNavy ? 'rgba(212, 175, 96, 0.65)' : 'rgba(139, 107, 46, 0.55)';
-      ctx.lineWidth = 3;
-      drawRoundedRectPath(ctx, 26, 26, width - 52, height - 52, 22);
-      ctx.stroke();
-
-      ctx.strokeStyle = isNavy ? 'rgba(212, 175, 96, 0.28)' : 'rgba(15, 30, 54, 0.14)';
-      ctx.lineWidth = 1.5;
-      drawRoundedRectPath(ctx, 40, 40, width - 80, height - 80, 14);
-      ctx.stroke();
-
-      // Corner filigree accents
-      const cornerColor = isNavy ? '#E2C174' : '#8B6B2E';
-      ctx.strokeStyle = cornerColor;
-      ctx.lineWidth = 2.5;
-      const corners: [number, number, number, number][] = [
-        [54, 54, 1, 1],
-        [width - 54, 54, -1, 1],
-        [54, height - 54, 1, -1],
-        [width - 54, height - 54, -1, -1],
-      ];
-      for (const [cx, cy, sx, sy] of corners) {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy + sy * 28);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(cx + sx * 28, cy);
-        ctx.stroke();
-      }
-
-      // Draw authentic Hinduja & DLLE logos
-      const [hindujaImg, dlleImg] = await Promise.all([
-        loadCanvasImage(HINDUJA_LOGO),
-        loadCanvasImage(DLLE_LOGO),
-      ]);
-
-      const headerY = 92;
-      if (hindujaImg) {
-        ctx.save();
-        drawRoundedRectPath(ctx, 84, headerY, 92, 92, 14);
-        ctx.fillStyle = '#FBF9F5';
-        ctx.fill();
-        ctx.strokeStyle = isNavy ? 'rgba(212,175,96,0.5)' : 'rgba(15,30,54,0.16)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        const ratio = Math.min(76 / hindujaImg.width, 76 / hindujaImg.height);
-        const dw = hindujaImg.width * ratio;
-        const dh = hindujaImg.height * ratio;
-        ctx.drawImage(hindujaImg, 84 + (92 - dw) / 2, headerY + (92 - dh) / 2, dw, dh);
-        ctx.restore();
-      }
-
-      if (dlleImg) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(242, headerY + 46, 46, 0, Math.PI * 2);
-        ctx.fillStyle = '#FBF9F5';
-        ctx.fill();
-        ctx.strokeStyle = isNavy ? 'rgba(212,175,96,0.5)' : 'rgba(139,107,46,0.35)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.clip();
-        ctx.drawImage(dlleImg, 198, headerY + 2, 88, 88);
-        ctx.restore();
-      }
-
-      // Header Institutional Typography
-      const textPrimary = isNavy ? '#FBF9F5' : '#0F1E36';
-      const textMuted = isNavy ? 'rgba(251, 249, 245, 0.72)' : '#57534E';
-      const goldAccent = isNavy ? '#E2C174' : '#8B6B2E';
-
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = goldAccent;
-      ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText('UNIVERSITY OF MUMBAI · DLLE EXTENSION UNIT', 316, headerY + 6);
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = '600 34px "Playfair Display", Georgia, serif';
-      ctx.fillText('K.P.B. Hinduja College of Commerce (Autonomous)', 316, headerY + 38);
-
-      ctx.fillStyle = textMuted;
-      ctx.font = '500 20px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText('Official Digital Volunteer Keepsake · Academic Cycle 2026–27', 316, headerY + 80);
-
-      // Divider rule
-      ctx.strokeStyle = isNavy ? 'rgba(212, 175, 96, 0.35)' : 'rgba(15, 30, 54, 0.14)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(84, 232);
-      ctx.lineTo(width - 84, 232);
-      ctx.stroke();
-
-      // Main Personalized Holder Name
-      ctx.fillStyle = goldAccent;
-      ctx.font = '600 18px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText('ISSUED TO · PROUD EXTENSION MEMBER', 84, 272);
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = '700 72px "Playfair Display", Georgia, serif';
-      const nameLines = wrapCanvasText(ctx, displayName, width - 168, 2);
-      let cursorY = 312;
-      for (const line of nameLines) {
-        ctx.fillText(line, 84, cursorY);
-        cursorY += 84;
-      }
-
-      // Stream & Wing Metadata Row
-      const metaY = Math.max(418, cursorY + 14);
-      ctx.fillStyle = goldAccent;
-      ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText(`${stream.toUpperCase()}  ·  ${wing.toUpperCase()}`, 84, metaY);
-
-      // Civic Pledge Block
-      const pledgeBoxY = metaY + 58;
-      ctx.fillStyle = isNavy ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 30, 54, 0.045)';
-      drawRoundedRectPath(ctx, 84, pledgeBoxY, width - 168, 148, 16);
-      ctx.fill();
-      ctx.strokeStyle = isNavy ? 'rgba(212, 175, 96, 0.25)' : 'rgba(139, 107, 46, 0.24)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.fillStyle = goldAccent;
-      ctx.font = '600 16px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText('CIVIC PLEDGE', 116, pledgeBoxY + 24);
-
-      ctx.fillStyle = textPrimary;
-      ctx.font = 'italic 500 28px "Playfair Display", Georgia, serif';
-      const pledgeLines = wrapCanvasText(ctx, `“${activePledge}”`, width - 232, 2);
-      pledgeLines.forEach((line, idx) => {
-        ctx.fillText(line, 116, pledgeBoxY + 58 + idx * 38);
-      });
-
-      // Bottom Footer Strip
-      const footerY = height - 134;
-      ctx.strokeStyle = isNavy ? 'rgba(212, 175, 96, 0.28)' : 'rgba(15, 30, 54, 0.14)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(84, footerY - 22);
-      ctx.lineTo(width - 84, footerY - 22);
-      ctx.stroke();
-
-      ctx.fillStyle = goldAccent;
-      ctx.font = '600 20px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText('॥ शीलं परं वरम् ॥  ·  REACH TO UNREACHED', 84, footerY + 2);
-
-      ctx.fillStyle = textMuted;
-      ctx.font = '500 18px "Plus Jakarta Sans", system-ui, sans-serif';
-      ctx.fillText('Sadhana House, Worli, Mumbai 400018 · NAAC Accredited A+ (3.59)', 84, footerY + 34);
-
-      ctx.textAlign = 'right';
-      ctx.fillStyle = goldAccent;
-      ctx.font = '600 17px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText('KEEPSAKE ID', width - 84, footerY + 2);
-      ctx.fillStyle = textPrimary;
-      ctx.font = '600 24px "JetBrains Mono", ui-monospace, monospace';
-      ctx.fillText(keepsakeSerial, width - 84, footerY + 30);
-
-      const safeSlug = displayName
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '') || 'volunteer';
-
-      const link = document.createElement('a');
-      link.download = `DLLE-Hinduja-Keepsake-${safeSlug}.png`;
-      link.href = canvas.toDataURL('image/png', 1.0);
-      link.click();
-
-      onNotify('HD DLLE Keepsake Card downloaded — ready to share!');
-    } catch {
-      onNotify('Could not export card image. Please try again.');
-    } finally {
-      setDownloading(false);
-    }
-  }, [edition, displayName, stream, wing, activePledge, keepsakeSerial, onNotify]);
-
-  const handleCopyShareCaption = useCallback(async () => {
-    const caption = `Proud to be part of DLLE Unit — K.P.B. Hinduja College of Commerce (Autonomous), Mumbai (${stream} · ${wing}). "${activePledge}" #DLLEHinduja #ReachToUnreached #UniversityOfMumbai`;
-    try {
-      await navigator.clipboard.writeText(caption);
-      setCopiedPledge(true);
-      onNotify('Shareable DLLE caption copied to clipboard');
-      window.setTimeout(() => setCopiedPledge(false), 2200);
-    } catch {
-      onNotify('Could not copy caption');
-    }
-  }, [stream, wing, activePledge, onNotify]);
-
   return (
     <section
       id="experience"
-      aria-label="Mumbai Civic Footprint Atlas and Digital Volunteer Keepsake Studio"
+      aria-label="Mumbai Impact Atlas"
       className="scroll-mt-16 heritage-linen-surface border-b border-[#0F1E36]/12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        {/* Editorial Studio Masthead */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#8B6B2E]">
-              Interactive Signature Experience · Mumbai Corridor
-            </p>
-            <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.015em] text-[#0F1E36] text-balance leading-tight">
-              Mumbai Impact Atlas &amp; Volunteer Keepsake Studio
-            </h2>
-            <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] leading-relaxed">
-              Trace every real Mumbai landmark touched by K.P.B. Hinduja College DLLE from Bhayander
-              &amp; Kalina to Gateway of India — or mint your own 3D gold-foil Digital DLLE Keepsake Card to
-              download and share.
-            </p>
-          </div>
-
-          {/* Clean 2-Mode Studio Switcher */}
-          <div
-            role="tablist"
-            aria-label="Choose interactive DLLE studio experience"
-            className="flex w-full sm:w-auto sm:inline-flex max-w-full self-start lg:self-auto items-center gap-1 rounded-xl border border-[#0F1E36]/14 bg-white p-1.5 shadow-[0_4px_16px_-10px_rgba(15,30,54,0.14)]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'atlas'}
-              onClick={() => setActiveTab('atlas')}
-              className={`relative flex-1 sm:flex-initial inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                activeTab === 'atlas' ? 'text-[#FBF9F5]' : 'text-[#57534E] hover:text-[#0F1E36]'
-              }`}
-            >
-              {activeTab === 'atlas' && (
-                <motion.span
-                  layoutId="special-studio-tab"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-lg bg-[#0F1E36]"
-                  aria-hidden="true"
-                />
-              )}
-              <Compass className="relative z-10 h-4 w-4 text-[#D4AF60] shrink-0" aria-hidden="true" />
-              <span className="relative z-10 sm:hidden">Impact Atlas</span>
-              <span className="relative z-10 hidden sm:inline">Mumbai Impact Atlas</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'keepsake'}
-              onClick={() => {
-                setTourPlaying(false);
-                setActiveTab('keepsake');
-              }}
-              className={`relative flex-1 sm:flex-initial inline-flex min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                activeTab === 'keepsake' ? 'text-[#FBF9F5]' : 'text-[#57534E] hover:text-[#0F1E36]'
-              }`}
-            >
-              {activeTab === 'keepsake' && (
-                <motion.span
-                  layoutId="special-studio-tab"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-lg bg-[#0F1E36]"
-                  aria-hidden="true"
-                />
-              )}
-              <Award className="relative z-10 h-4 w-4 text-[#D4AF60] shrink-0" aria-hidden="true" />
-              <span className="relative z-10 sm:hidden">Keepsake Card</span>
-              <span className="relative z-10 hidden sm:inline">Digital Keepsake Card</span>
-            </button>
-          </div>
+        {/* Editorial Atlas Masthead */}
+        <div className="max-w-2xl">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#8B6B2E]">
+            Interactive Signature Experience · Mumbai Corridor
+          </p>
+          <h2 className="mt-2 font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-[-0.015em] text-[#0F1E36] text-balance leading-tight">
+            Mumbai Impact Atlas
+          </h2>
+          <p className="mt-2.5 text-sm sm:text-[15px] text-[#57534E] leading-relaxed">
+            Trace every real Mumbai landmark touched by K.P.B. Hinduja College DLLE from Bhayander
+            &amp; Kalina to Gateway of India.
+          </p>
         </div>
 
-        {/* Studio Stage */}
-        <AnimatePresence mode="wait">
-          {activeTab === 'atlas' ? (
-            <motion.div
-              key="atlas-mode"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-              className="mt-9"
-            >
+        {/* Atlas Stage */}
+        <div className="mt-9">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
                 {/* LEFT: Bespoke Cartographic Map of Mumbai Coastline & Landmarks */}
                 <div className="lg:col-span-7 flex flex-col overflow-hidden rounded-2xl border border-[#D4AF60]/35 bg-[#071122] text-[#FBF9F5] shadow-[0_20px_50px_-24px_rgba(7,17,34,0.75)]">
@@ -1449,17 +999,6 @@ export function SpecialShowcaseStudio({
                               Verified Mumbai Extension Landmark
                             </span>
                           )}
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setTourPlaying(false);
-                              setActiveTab('keepsake');
-                            }}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[#8B6B2E] hover:text-[#0F1E36] transition-colors cursor-pointer"
-                          >
-                            <span>Create Your Keepsake Card →</span>
-                          </button>
                         </div>
                       </div>
                     </motion.div>
@@ -1503,358 +1042,7 @@ export function SpecialShowcaseStudio({
                   );
                 })}
               </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="keepsake-mode"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-              className="mt-9 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-            >
-              {/* LEFT: Personalization Desk */}
-              <div className="lg:col-span-5 rounded-2xl border border-[#0F1E36]/14 bg-white p-5 sm:p-7 shadow-[0_12px_30px_-18px_rgba(15,30,54,0.16)]">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B6B2E]">
-                      Personalize Your Pass · Free HD PNG
-                    </p>
-                    <h3 className="mt-1 font-serif text-xl sm:text-2xl font-semibold text-[#0F1E36]">
-                      DLLE Volunteer Keepsake
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHolderName('');
-                      setStream('SYBCOM');
-                      setWing('DLLE Volunteer');
-                      setPledgeIdx(0);
-                      setEdition('navy');
-                    }}
-                    aria-label="Reset keepsake card fields"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#0F1E36]/14 text-[#57534E] hover:border-[#8B6B2E]/50 hover:text-[#0F1E36] transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  {/* Name Input */}
-                  <div>
-                    <label
-                      htmlFor="keepsake-holder-name"
-                      className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F1E36]"
-                    >
-                      Your Full Name
-                    </label>
-                    <input
-                      id="keepsake-holder-name"
-                      type="text"
-                      maxLength={42}
-                      value={holderName}
-                      onChange={(e) => setHolderName(e.target.value)}
-                      placeholder="e.g., Aarav Mehta or Priya Sharma"
-                      className="mt-1.5 h-11 w-full rounded-lg border border-[#0F1E36]/20 bg-[#FBF9F5] px-3.5 text-sm text-[#0F1E36] placeholder:text-[#57534E]/70 focus:border-[#8B6B2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B6B2E]/25"
-                    />
-                  </div>
-
-                  {/* Stream Selector */}
-                  <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F1E36]">
-                      Stream / Class
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {STREAM_OPTIONS.map((option) => {
-                        const active = stream === option;
-                        return (
-                          <button
-                            key={option}
-                            type="button"
-                            onClick={() => setStream(option)}
-                            className={`min-h-[38px] rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                              active
-                                ? 'border-[#0F1E36] bg-[#0F1E36] text-[#FBF9F5]'
-                                : 'border-[#0F1E36]/14 bg-[#FBF9F5] text-[#57534E] hover:border-[#8B6B2E]/55 hover:text-[#0F1E36]'
-                            }`}
-                          >
-                            {option}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Wing / Role Select */}
-                  <div>
-                    <label
-                      htmlFor="keepsake-wing-select"
-                      className="block font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F1E36]"
-                    >
-                      DLLE Wing or Role
-                    </label>
-                    <select
-                      id="keepsake-wing-select"
-                      value={wing}
-                      onChange={(e) => setWing(e.target.value)}
-                      className="mt-1.5 h-11 w-full rounded-lg border border-[#0F1E36]/20 bg-[#FBF9F5] px-3.5 text-sm font-medium text-[#0F1E36] focus:border-[#8B6B2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B6B2E]/25 cursor-pointer"
-                    >
-                      {WING_OPTIONS.map((w) => (
-                        <option key={w} value={w}>
-                          {w}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Civic Pledge Choice */}
-                  <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F1E36]">
-                      Select Civic Pledge
-                    </p>
-                    <div className="mt-1.5 space-y-1.5">
-                      {PLEDGE_OPTIONS.map((pledge, idx) => {
-                        const active = pledgeIdx === idx;
-                        return (
-                          <button
-                            key={pledge}
-                            type="button"
-                            onClick={() => setPledgeIdx(idx)}
-                            className={`block w-full rounded-lg border px-3 py-2 text-left text-xs leading-relaxed transition-colors cursor-pointer ${
-                              active
-                                ? 'border-[#8B6B2E] bg-[#FBF7EE] text-[#0F1E36] font-medium'
-                                : 'border-[#0F1E36]/10 bg-white text-[#57534E] hover:border-[#8B6B2E]/40'
-                            }`}
-                          >
-                            {pledge}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Card Edition Finish */}
-                  <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F1E36]">
-                      Foil Edition
-                    </p>
-                    <div className="mt-1.5 grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEdition('navy')}
-                        className={`min-h-[40px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          edition === 'navy'
-                            ? 'border-[#0F1E36] bg-[#0F1E36] text-[#E2C174]'
-                            : 'border-[#0F1E36]/15 bg-[#FBF9F5] text-[#57534E] hover:text-[#0F1E36]'
-                        }`}
-                      >
-                        Heritage Navy &amp; Gold
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEdition('ivory')}
-                        className={`min-h-[40px] rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                          edition === 'ivory'
-                            ? 'border-[#8B6B2E] bg-[#F4ECE0] text-[#0F1E36]'
-                            : 'border-[#0F1E36]/15 bg-[#FBF9F5] text-[#57534E] hover:text-[#0F1E36]'
-                        }`}
-                      >
-                        Archival Ivory &amp; Bronze
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* RIGHT: Live Interactive 3D Tilt Gold-Foil Card Stage */}
-              <div className="lg:col-span-7 flex flex-col items-center">
-                <div className="w-full rounded-2xl border border-[#0F1E36]/12 bg-gradient-to-b from-[#EDE6DA]/70 via-[#F5F0E6] to-[#EAE2D3]/80 p-3.5 sm:p-10">
-                  <p className="mb-4 text-center font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#8B6B2E]">
-                    Interactive 3D Foil Preview · Move cursor or tap card
-                  </p>
-
-                  {/* 3D Perspective Card Wrapper */}
-                  <div className="mx-auto max-w-[600px]" style={{ perspective: '1200px' }}>
-                    <div
-                      ref={cardRef}
-                      onPointerMove={handleCardPointerMove}
-                      onPointerLeave={handleCardPointerLeave}
-                      style={{
-                        transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`,
-                        transition: tilt.active
-                          ? 'transform 80ms linear'
-                          : 'transform 450ms cubic-bezier(0.16, 1, 0.3, 1)',
-                      }}
-                      className={`relative overflow-hidden rounded-2xl border p-3.5 sm:p-7 shadow-[0_28px_60px_-24px_rgba(10,20,38,0.65)] ${
-                        edition === 'navy'
-                          ? 'border-[#D4AF60]/55 bg-gradient-to-br from-[#0E1E38] via-[#091529] to-[#060E1D] text-[#FBF9F5]'
-                          : 'border-[#8B6B2E]/45 bg-gradient-to-br from-[#FDFBF7] via-[#F6F0E4] to-[#ECE2D0] text-[#0F1E36]'
-                      }`}
-                    >
-                      {/* Dynamic Pointer-Tracked Specular Foil Sheen */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                        style={{
-                          opacity: tilt.active ? 0.9 : 0.4,
-                          background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, ${
-                            edition === 'navy'
-                              ? 'rgba(232, 201, 126, 0.24)'
-                              : 'rgba(139, 107, 46, 0.14)'
-                          }, transparent 58%)`,
-                        }}
-                      />
-
-                      {/* Inner Archival Hairline Frame */}
-                      <div
-                        className={`relative rounded-xl border p-3.5 sm:p-5 ${
-                          edition === 'navy'
-                            ? 'border-[#D4AF60]/30'
-                            : 'border-[#0F1E36]/14'
-                        }`}
-                      >
-                        {/* Top Crest & College Header */}
-                        <div className="flex items-center gap-3 sm:gap-4 border-b pb-3.5 border-current/12">
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg bg-[#FBF9F5] p-1 ring-1 ring-[#D4AF60]/45">
-                              <img
-                                src={HINDUJA_LOGO}
-                                alt="K.P.B. Hinduja College Emblem"
-                                className="h-full w-full object-contain"
-                              />
-                            </span>
-                            <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-[#FBF9F5] p-0.5 ring-1 ring-[#D4AF60]/45">
-                              <img
-                                src={DLLE_LOGO}
-                                alt="University of Mumbai DLLE Seal"
-                                className="h-full w-full rounded-full object-contain"
-                              />
-                            </span>
-                          </div>
-                          <div className="min-w-0">
-                            <p
-                              className={`font-mono text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] truncate ${
-                                edition === 'navy' ? 'text-[#E2C174]' : 'text-[#8B6B2E]'
-                              }`}
-                            >
-                              University of Mumbai · DLLE Unit
-                            </p>
-                            <p className="mt-0.5 font-serif text-sm sm:text-base font-semibold leading-tight truncate">
-                              K.P.B. Hinduja College of Commerce
-                            </p>
-                            <p
-                              className={`text-[11px] truncate ${
-                                edition === 'navy' ? 'text-[#FBF9F5]/68' : 'text-[#57534E]'
-                              }`}
-                            >
-                              Digital Volunteer Keepsake · 2026–27
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Personalized Holder Identity */}
-                        <div className="mt-4 sm:mt-5">
-                          <p
-                            className={`font-mono text-[10px] font-semibold uppercase tracking-[0.15em] ${
-                              edition === 'navy' ? 'text-[#E2C174]' : 'text-[#8B6B2E]'
-                            }`}
-                          >
-                            Issued To · Extension Member
-                          </p>
-                          <p className="mt-1 font-serif text-2xl sm:text-3xl font-semibold leading-tight break-words">
-                            {displayName}
-                          </p>
-                          <p
-                            className={`mt-1.5 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.1em] ${
-                              edition === 'navy' ? 'text-[#E2C174]/95' : 'text-[#8B6B2E]'
-                            }`}
-                          >
-                            {stream} · {wing}
-                          </p>
-                        </div>
-
-                        {/* Pledge Plaque */}
-                        <div
-                          className={`mt-4 rounded-lg border px-3.5 py-3 ${
-                            edition === 'navy'
-                              ? 'border-[#D4AF60]/25 bg-white/[0.04]'
-                              : 'border-[#8B6B2E]/25 bg-[#0F1E36]/[0.03]'
-                          }`}
-                        >
-                          <p className="font-serif italic text-xs sm:text-sm leading-relaxed">
-                            &ldquo;{activePledge}&rdquo;
-                          </p>
-                        </div>
-
-                        {/* Bottom Serial & Motto */}
-                        <div className="mt-4 flex flex-wrap items-end justify-between gap-2.5 border-t pt-3 border-current/12">
-                          <div className="min-w-0">
-                            <p
-                              className={`font-mono text-[9.5px] sm:text-[10px] font-semibold tracking-[0.1em] sm:tracking-[0.12em] ${
-                                edition === 'navy' ? 'text-[#E2C174]' : 'text-[#8B6B2E]'
-                              }`}
-                            >
-                              ॥ शीलं परं वरम् ॥ · REACH TO UNREACHED
-                            </p>
-                            <p
-                              className={`mt-0.5 text-[10.5px] ${
-                                edition === 'navy' ? 'text-[#FBF9F5]/62' : 'text-[#57534E]'
-                              }`}
-                            >
-                              Worli Campus, Mumbai · NAAC A+ (3.59)
-                            </p>
-                          </div>
-                          <div className="text-left sm:text-right font-mono tabular-nums">
-                            <p
-                              className={`text-[9px] uppercase tracking-[0.14em] ${
-                                edition === 'navy' ? 'text-[#E2C174]/85' : 'text-[#8B6B2E]'
-                              }`}
-                            >
-                              Keepsake ID
-                            </p>
-                            <p className="text-xs font-semibold">{keepsakeSerial}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Controls Below Card */}
-                  <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      disabled={downloading}
-                      onClick={handleDownloadKeepsakePng}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#0F1E36] px-6 py-2.5 text-sm font-semibold text-[#FBF9F5] hover:bg-[#193053] disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Download className="h-4 w-4 text-[#E2C174]" aria-hidden="true" />
-                      <span>{downloading ? 'Rendering HD Card...' : 'Download HD Card (PNG)'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyShareCaption}
-                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-[#0F1E36]/20 bg-white px-5 py-2.5 text-sm font-semibold text-[#0F1E36] hover:border-[#8B6B2E] hover:bg-[#FBF9F5] transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      {copiedPledge ? (
-                        <>
-                          <Check className="h-4 w-4 text-[#8B6B2E]" aria-hidden="true" />
-                          <span>Caption Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-4 w-4 text-[#8B6B2E]" aria-hidden="true" />
-                          <span>Copy Share Caption</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </div>
       </div>
     </section>
   );

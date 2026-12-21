@@ -264,7 +264,7 @@ export function Navbar({
                     }}
                     className="flex min-h-[48px] w-full items-center justify-between text-left text-[15px] text-[#1A1A1A] hover:text-[#8B6B2E] transition-colors cursor-pointer"
                   >
-                    <span>Mumbai Atlas &amp; Keepsake Studio</span>
+                    <span>Mumbai Impact Atlas</span>
                     <ArrowUpRight className="h-4 w-4 text-[#8B6B2E]" aria-hidden="true" />
                   </button>
                 </nav>

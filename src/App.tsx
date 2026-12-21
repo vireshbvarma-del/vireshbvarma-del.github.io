@@ -1292,7 +1292,7 @@ export default function App() {
                   }}
                   className="inline-flex items-center gap-1.5 font-semibold text-[#8B6B2E] hover:text-[#0F1E36] transition-colors cursor-pointer"
                 >
-                  <span>Mumbai Atlas &amp; Keepsake Pass</span>
+                  <span>Mumbai Impact Atlas</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <button
@@ -2110,11 +2110,10 @@ export default function App() {
           </div>
         </section>
 
-        {/* ==================== MUMBAI IMPACT ATLAS & DIGITAL KEEPSAKE STUDIO ==================== */}
+        {/* ==================== MUMBAI IMPACT ATLAS ==================== */}
         <SpecialShowcaseStudio
           events={activeEvents}
           onOpenEvent={setSelectedEvent}
-          onNotify={showToast}
         />
 
         {/* ==================== CAMPUS & COMMUNITY GALLERY ==================== */}
@@ -3050,7 +3049,7 @@ export default function App() {
                     }}
                     className="hover:text-[#E2C174] underline-offset-4 hover:underline transition-colors cursor-pointer"
                   >
-                    Mumbai Atlas &amp; Keepsake Studio
+                    Mumbai Impact Atlas
                   </button>
                 </li>
                 <li>

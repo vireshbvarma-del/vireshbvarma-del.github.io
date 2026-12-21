@@ -3246,7 +3246,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
       'Planning transport schedules, outdoor drive supplies, and seamless backstage operational support across all wings.',
     officeHours: 'DLLE Student Desk · Mon – Sat',
     email: OFFICIAL_DLLE_EMAIL,
-    photo: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.27.57_PM_55923b24.jpeg',
+    photo: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_10.27.57_PM__1__55923b24.jpeg',
     photoPosition: 'object-top',
   },
   {
