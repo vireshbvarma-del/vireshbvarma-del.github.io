@@ -6,6 +6,7 @@ import {
   Home,
   Image as ImageIcon,
   Menu,
+  ShieldCheck,
   Users,
   X,
   ArrowUpRight,
@@ -28,6 +29,8 @@ interface NavbarProps {
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (open: boolean) => void;
   onNavigate: (id: SectionId) => void;
+  isAdmin?: boolean;
+  onOpenAdmin?: () => void;
 }
 
 const DESKTOP_LINKS: { id: SectionId; label: string }[] = [
@@ -51,6 +54,8 @@ export function Navbar({
   mobileMenuOpen,
   setMobileMenuOpen,
   onNavigate,
+  isAdmin = false,
+  onOpenAdmin,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -289,6 +294,23 @@ export function Navbar({
                   Explore Events &amp; Highlights
                 </button>
                 <PWAInstallButton variant="drawer" />
+                {onOpenAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenAdmin();
+                    }}
+                    className={`flex h-10 w-full items-center justify-center gap-2 rounded-md border text-xs font-semibold transition-colors cursor-pointer ${
+                      isAdmin
+                        ? 'border-[#8B6B2E] bg-[#FCF6E6] text-[#6F521D] hover:bg-[#F5E9CB]'
+                        : 'border-[#0F1E36]/15 bg-white text-[#57534E] hover:text-[#0F1E36] hover:border-[#0F1E36]/30'
+                    }`}
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{isAdmin ? 'Admin Studio (Active)' : 'Admin Mode'}</span>
+                  </button>
+                )}
               </div>
             </motion.div>
           </div>

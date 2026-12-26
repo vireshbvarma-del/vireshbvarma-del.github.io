@@ -9,11 +9,15 @@ import {
   Images,
   LayoutGrid,
   List,
+  LogOut,
   MapPin,
   Megaphone,
+  Plus,
   Search,
   Share2,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -38,8 +42,13 @@ import {
   NoticeCategory,
   NoticeItem,
   OFFICIAL_DLLE_EMAIL,
+  TEAM_MEMBERS,
+  TeamMember,
 } from './data/dlleData';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { auth, googleProvider } from './lib/firebase';
 import {
+  checkIsAdminUser,
   DEFAULT_SITE_META,
   SiteMetaData,
   subscribeAchievements,
@@ -47,6 +56,7 @@ import {
   subscribeGallery,
   subscribeNotices,
   subscribeSiteMeta,
+  subscribeTeam,
 } from './lib/dlleStore';
 import { EditorialImage } from './components/EditorialImage';
 import { Navbar, SectionId } from './components/Navbar';
@@ -82,6 +92,8 @@ import { CinemaPhotoCard } from './components/PhotoMotionFrame';
 import { TeamHierarchySection } from './components/TeamHierarchySection';
 import { SpecialShowcaseStudio } from './components/SpecialShowcaseStudio';
 import { PrivacyPage } from './components/PrivacyPage';
+import { AdminQuickTarget, AdminStudioModal } from './components/AdminStudioModal';
+import { MemoryOrbitVault } from './components/MemoryOrbitVault';
 
 type NoticeFilter = 'All' | NoticeCategory;
 type EventCycle = '2026–27' | '2025–26' | 'All';
@@ -221,29 +233,68 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 
-  // Read-only live public content subscriptions (reflects updates published by external admin site)
+  // Live public content subscriptions (reflects updates saved via Admin Mode)
   const [siteMeta, setSiteMeta] = useState<SiteMetaData>(DEFAULT_SITE_META);
   const [liveEvents, setLiveEvents] = useState<EventItem[]>([]);
   const [liveGallery, setLiveGallery] = useState<GalleryItem[]>([]);
   const [liveNotices, setLiveNotices] = useState<NoticeItem[]>([]);
   const [liveAchievements, setLiveAchievements] = useState<AchievementItem[]>([]);
+  const [liveTeam, setLiveTeam] = useState<TeamMember[]>([]);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  // Admin Mode state (Google Sign-In verified against Firestore rules)
+  const [adminUser, setAdminUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [adminOpen, setAdminOpen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.hash === '#admin';
+  });
+  const [adminTarget, setAdminTarget] = useState<AdminQuickTarget | null>(null);
+
   const [showPrivacyPage, setShowPrivacyPage] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.location.pathname === '/privacy' || window.location.hash === '#privacy';
   });
 
   useEffect(() => {
-    const syncPrivacyRoute = () => {
+    const syncRouteHash = () => {
       setShowPrivacyPage(
         window.location.pathname === '/privacy' || window.location.hash === '#privacy'
       );
+      if (window.location.hash === '#admin') {
+        setAdminOpen(true);
+      }
     };
-    window.addEventListener('popstate', syncPrivacyRoute);
-    window.addEventListener('hashchange', syncPrivacyRoute);
+    window.addEventListener('popstate', syncRouteHash);
+    window.addEventListener('hashchange', syncRouteHash);
     return () => {
-      window.removeEventListener('popstate', syncPrivacyRoute);
-      window.removeEventListener('hashchange', syncPrivacyRoute);
+      window.removeEventListener('popstate', syncRouteHash);
+      window.removeEventListener('hashchange', syncRouteHash);
     };
+  }, []);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      setAdminUser(user);
+      setAuthError(null);
+      if (!user) {
+        setIsAdmin(false);
+        setAuthLoading(false);
+        return;
+      }
+      setAuthLoading(true);
+      try {
+        const ok = await checkIsAdminUser(user.uid, user.email, user.emailVerified);
+        setIsAdmin(ok);
+      } catch {
+        setIsAdmin(false);
+      } finally {
+        setAuthLoading(false);
+      }
+    });
+    return () => unsub();
   }, []);
 
   useEffect(() => {
@@ -334,6 +385,10 @@ export default function App() {
     setBannerDismissed(false);
   }, [siteMeta.announcementText, siteMeta.announcementEnabled]);
 
+  const refreshPortalData = useCallback(() => {
+    setRefreshTick((t) => t + 1);
+  }, []);
+
   useEffect(() => {
     const unsubs = [
       subscribeSiteMeta(setSiteMeta),
@@ -341,44 +396,51 @@ export default function App() {
       subscribeGallery(setLiveGallery),
       subscribeNotices(setLiveNotices),
       subscribeAchievements(setLiveAchievements),
+      subscribeTeam(setLiveTeam),
     ];
     return () => {
       unsubs.forEach((u) => u());
     };
-  }, []);
+  }, [refreshTick]);
 
+  const hiddenIdSet = useMemo(() => new Set(siteMeta.hiddenIds ?? []), [siteMeta.hiddenIds]);
+
+  // Firestore-wins merge so edits made in Admin Mode always override bundled defaults
   const activeEvents = useMemo(() => {
-    if (!siteSeeded && liveEvents.length === 0) return EVENTS;
     const curatedById = new Map(EVENTS.map((e) => [e.id, e]));
     const curatedOrder = new Map(EVENTS.map((e, i) => [e.id, i]));
-    const filteredLive = liveEvents.filter((ev) => ev.id !== 'ev-annapoorna');
+    const filteredLive =
+      siteSeeded || liveEvents.length > 0
+        ? liveEvents.filter((ev) => ev.id !== 'ev-annapoorna')
+        : [];
     const liveIds = new Set(filteredLive.map((e) => e.id));
     const missingLocal = EVENTS.filter((e) => !liveIds.has(e.id));
     const enrichedLive = filteredLive.map((ev) => {
       const curated = curatedById.get(ev.id);
       if (!curated) return ev;
-      if (
-        curated.image?.startsWith('/assets/aistudio/') ||
-        curated.image?.startsWith('/assets/events-2526/') ||
-        (curated.galleryImages && curated.galleryImages.length > 0 && !ev.galleryImages?.length)
-      ) {
-        return { ...ev, ...curated };
-      }
       return {
+        ...curated,
         ...ev,
-        academicYear: curated.academicYear,
-        srNo: curated.srNo,
+        image: ev.image || curated.image,
+        galleryImages:
+          ev.galleryImages && ev.galleryImages.length > 0
+            ? ev.galleryImages
+            : curated.galleryImages,
+        academicYear: ev.academicYear ?? curated.academicYear,
+        srNo: ev.srNo ?? curated.srNo,
       };
     });
-    return [...missingLocal, ...enrichedLive].sort((a, b) => {
-      const ia = curatedOrder.get(a.id);
-      const ib = curatedOrder.get(b.id);
-      if (ia !== undefined && ib !== undefined) return ia - ib;
-      if (ia !== undefined) return -1;
-      if (ib !== undefined) return 1;
-      return 0;
-    });
-  }, [siteSeeded, liveEvents]);
+    return [...missingLocal, ...enrichedLive]
+      .filter((ev) => !hiddenIdSet.has(ev.id))
+      .sort((a, b) => {
+        const ia = curatedOrder.get(a.id);
+        const ib = curatedOrder.get(b.id);
+        if (ia !== undefined && ib !== undefined) return ia - ib;
+        if (ia !== undefined) return -1;
+        if (ib !== undefined) return 1;
+        return 0;
+      });
+  }, [siteSeeded, liveEvents, hiddenIdSet]);
 
   const eventsByCycle = useMemo(() => {
     const cycle2627 = activeEvents.filter((ev) => getEventAcademicYear(ev) === '2026–27');
@@ -393,11 +455,10 @@ export default function App() {
   }, [eventCycle, eventsByCycle, activeEvents]);
 
   const activeGallery = useMemo(() => {
-    if (!siteSeeded && liveGallery.length === 0) return GALLERY_ITEMS;
     const removedLegacyIds = new Set(['gal-01', 'gal-02', 'gal-04', 'gal-07', 'gal-08', 'gal-09', 'gal-10', 'gal-11', 'gal-12']);
     const curatedOrder = new Map(GALLERY_ITEMS.map((g, i) => [g.id, i]));
     const curatedById = new Map(GALLERY_ITEMS.map((g) => [g.id, g]));
-    const cleanedLive = liveGallery
+    const cleanedLive = (siteSeeded || liveGallery.length > 0 ? liveGallery : [])
       .filter(
         (g) =>
           !removedLegacyIds.has(g.id) &&
@@ -409,45 +470,98 @@ export default function App() {
           (g.category as string) === 'Udaan' ? ('Campus' as const) : g.category;
         return curated
           ? {
+              ...curated,
               ...g,
-              image:
-                curated.image.startsWith('/assets/') || curated.image.startsWith('/src/assets/')
-                  ? curated.image
-                  : g.image,
-              category: curated.category,
-              figureNo: curated.figureNo,
-              albumName: curated.albumName,
+              image: g.image || curated.image,
+              category: normalizedCategory || curated.category,
+              figureNo: g.figureNo || curated.figureNo,
+              albumName: g.albumName || curated.albumName,
             }
           : { ...g, category: normalizedCategory };
       });
     const liveIds = new Set(cleanedLive.map((g) => g.id));
     const missingLocal = GALLERY_ITEMS.filter((g) => !liveIds.has(g.id));
-    return [...missingLocal, ...cleanedLive].sort((a, b) => {
-      const ia = curatedOrder.get(a.id);
-      const ib = curatedOrder.get(b.id);
-      if (ia !== undefined && ib !== undefined) return ia - ib;
-      if (ia !== undefined) return -1;
-      if (ib !== undefined) return 1;
-      return 0;
-    });
-  }, [siteSeeded, liveGallery]);
+    return [...missingLocal, ...cleanedLive]
+      .filter((g) => !hiddenIdSet.has(g.id))
+      .sort((a, b) => {
+        const ia = curatedOrder.get(a.id);
+        const ib = curatedOrder.get(b.id);
+        if (ia !== undefined && ib !== undefined) return ia - ib;
+        if (ia !== undefined) return -1;
+        if (ib !== undefined) return 1;
+        return 0;
+      });
+  }, [siteSeeded, liveGallery, hiddenIdSet]);
 
   const activeNotices = useMemo(() => {
-    const raw = siteSeeded || liveNotices.length > 0 ? liveNotices : NOTICES;
-    return raw.filter(
-      (n) => n.id !== 'nt-02' && !hasUdaanRef(n.title, n.category, n.summary)
-    );
-  }, [siteSeeded, liveNotices]);
+    const curatedOrder = new Map(NOTICES.map((n, i) => [n.id, i]));
+    const liveIds = new Set(liveNotices.map((n) => n.id));
+    const base =
+      siteSeeded || liveNotices.length > 0
+        ? [...NOTICES.filter((n) => !liveIds.has(n.id)), ...liveNotices]
+        : NOTICES;
+    return base
+      .filter(
+        (n) =>
+          !hiddenIdSet.has(n.id) &&
+          n.id !== 'nt-02' &&
+          !hasUdaanRef(n.title, n.category, n.summary)
+      )
+      .sort((a, b) => {
+        const ia = curatedOrder.get(a.id);
+        const ib = curatedOrder.get(b.id);
+        if (ia !== undefined && ib !== undefined) return ia - ib;
+        if (ia !== undefined) return -1;
+        if (ib !== undefined) return 1;
+        return 0;
+      });
+  }, [siteSeeded, liveNotices, hiddenIdSet]);
 
   const activeAchievements = useMemo(() => {
-    const raw = siteSeeded || liveAchievements.length > 0 ? liveAchievements : ACHIEVEMENTS;
-    return raw.filter(
-      (a) =>
-        a.id !== 'ach-01' &&
-        a.id !== 'ach-04' &&
-        !hasUdaanRef(a.award, a.event, a.citation)
-    );
-  }, [siteSeeded, liveAchievements]);
+    const curatedOrder = new Map(ACHIEVEMENTS.map((a, i) => [a.id, i]));
+    const liveIds = new Set(liveAchievements.map((a) => a.id));
+    const base =
+      siteSeeded || liveAchievements.length > 0
+        ? [...ACHIEVEMENTS.filter((a) => !liveIds.has(a.id)), ...liveAchievements]
+        : ACHIEVEMENTS;
+    return base
+      .filter(
+        (a) =>
+          !hiddenIdSet.has(a.id) &&
+          a.id !== 'ach-01' &&
+          a.id !== 'ach-04' &&
+          !hasUdaanRef(a.award, a.event, a.citation)
+      )
+      .sort((a, b) => {
+        const ia = curatedOrder.get(a.id);
+        const ib = curatedOrder.get(b.id);
+        if (ia !== undefined && ib !== undefined) return ia - ib;
+        if (ia !== undefined) return -1;
+        if (ib !== undefined) return 1;
+        return 0;
+      });
+  }, [siteSeeded, liveAchievements, hiddenIdSet]);
+
+  const activeTeam = useMemo(() => {
+    const curatedById = new Map(TEAM_MEMBERS.map((m) => [m.id, m]));
+    const curatedOrder = new Map(TEAM_MEMBERS.map((m, i) => [m.id, i]));
+    const liveIds = new Set(liveTeam.map((m) => m.id));
+    const missingLocal = TEAM_MEMBERS.filter((m) => !liveIds.has(m.id));
+    const mergedLive = liveTeam.map((m) => {
+      const curated = curatedById.get(m.id);
+      return curated ? { ...curated, ...m, photo: m.photo || curated.photo } : m;
+    });
+    return [...missingLocal, ...mergedLive]
+      .filter((m) => !hiddenIdSet.has(m.id))
+      .sort((a, b) => {
+        const ia = curatedOrder.get(a.id);
+        const ib = curatedOrder.get(b.id);
+        if (ia !== undefined && ib !== undefined) return ia - ib;
+        if (ia !== undefined) return -1;
+        if (ib !== undefined) return 1;
+        return 0;
+      });
+  }, [liveTeam, hiddenIdSet]);
 
   // Live public activity metrics ("Kitne events hue, kya ho raha hai")
   const activityStats = useMemo(() => {
@@ -1025,6 +1139,11 @@ export default function App() {
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
         onNavigate={scrollToSection}
+        isAdmin={isAdmin}
+        onOpenAdmin={() => {
+          setAdminTarget({ tab: 'home' });
+          setAdminOpen(true);
+        }}
       />
 
       <main className="pb-20 md:pb-0">
@@ -2116,6 +2235,15 @@ export default function App() {
           onOpenEvent={setSelectedEvent}
         />
 
+        {/* ==================== 3D HALL OF MEMORIES (INTERACTIVE ORBIT VAULT) ==================== */}
+        <MemoryOrbitVault
+          items={activeGallery}
+          onInspectPhoto={(items, index) => {
+            setLightboxItems(items);
+            setLightboxIndex(index);
+          }}
+        />
+
         {/* ==================== CAMPUS & COMMUNITY GALLERY ==================== */}
         <section
           id="gallery"
@@ -2949,7 +3077,11 @@ export default function App() {
         <TracksGuideSection />
 
         {/* ==================== 06. INSTITUTIONAL HIERARCHY & STUDENT COUNCIL ==================== */}
-        <TeamHierarchySection copiedEmailId={copiedEmailId} onCopyEmail={handleCopyEmail} />
+        <TeamHierarchySection
+          members={activeTeam}
+          copiedEmailId={copiedEmailId}
+          onCopyEmail={handleCopyEmail}
+        />
 
         {/* ==================== 07. STUDENT VOICES & FAQS ==================== */}
         <VoicesAndFaqSection />
@@ -3114,6 +3246,18 @@ export default function App() {
                 Privacy Policy
               </button>
               <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminTarget({ tab: 'home' });
+                  setAdminOpen(true);
+                }}
+                className="inline-flex items-center gap-1 text-[#FBF9F5]/75 hover:text-[#E2C174] underline underline-offset-4 transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isAdmin ? 'Admin Studio' : 'Admin Mode'}</span>
+              </button>
+              <span aria-hidden="true">·</span>
               <span>University of Mumbai Extension Unit · Public Showcase</span>
             </div>
           </div>
@@ -3124,17 +3268,144 @@ export default function App() {
       <NoticeSheet
         notice={selectedNotice}
         onClose={() => setSelectedNotice(null)}
+        onEditNotice={
+          isAdmin
+            ? (notice) => {
+                setSelectedNotice(null);
+                setAdminTarget({ tab: 'notices', action: 'edit', itemId: notice.id });
+                setAdminOpen(true);
+              }
+            : undefined
+        }
       />
 
       <EventSheet
         event={selectedEvent}
         onClose={() => setSelectedEvent(null)}
+        onEditEvent={
+          isAdmin
+            ? (event) => {
+                setSelectedEvent(null);
+                setAdminTarget({ tab: 'events', action: 'edit', itemId: event.id });
+                setAdminOpen(true);
+              }
+            : undefined
+        }
       />
 
       <GalleryLightbox
         items={lightboxItems}
         activeIndex={lightboxIndex}
         onChangeIndex={setLightboxIndex}
+      />
+
+      {/* Floating Easy Admin Mode Bar (visible only to signed-in admins) */}
+      <AnimatePresence>
+        {isAdmin && !adminOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 14 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-[4.5rem] md:bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[#D4AF60]/55 bg-[#0F1E36]/95 px-2.5 py-2 text-[#FBF9F5] shadow-[0_16px_40px_-10px_rgba(6,13,26,0.7)] backdrop-blur-md max-w-[calc(100vw-1rem)]"
+            role="region"
+            aria-label="Admin Mode Quick Actions"
+          >
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#E5C67A] whitespace-nowrap">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Admin</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminTarget({ tab: 'ai' });
+                setAdminOpen(true);
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#D4AF60] px-3 py-1.5 text-xs font-semibold text-[#0F1E36] hover:bg-[#E2C174] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>AI</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminTarget({ tab: 'events', action: 'new' });
+                setAdminOpen(true);
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/[0.1] px-3 py-1.5 text-xs font-semibold text-[#FBF9F5] hover:bg-white/[0.18] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
+              <span>Add Event</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminTarget({ tab: 'home' });
+                setAdminOpen(true);
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/20 bg-white/[0.08] px-3 py-1.5 text-xs font-semibold text-[#FBF9F5] hover:bg-white/[0.16] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#E5C67A]" aria-hidden="true" />
+              <span>Manage All</span>
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut(auth);
+                showToast('Exited Admin Mode');
+              }}
+              title="Exit Admin Mode"
+              aria-label="Exit Admin Mode"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-white/75 hover:bg-white/15 hover:text-white transition-colors cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Easy-Mode Admin Studio Modal */}
+      <AdminStudioModal
+        isOpen={adminOpen}
+        onClose={() => {
+          setAdminOpen(false);
+          setAdminTarget(null);
+          if (window.location.hash === '#admin') {
+            try {
+              window.history.replaceState({}, '', window.location.pathname || '/');
+            } catch {
+              window.location.hash = '';
+            }
+          }
+        }}
+        user={adminUser}
+        isAdmin={isAdmin}
+        authLoading={authLoading}
+        authError={authError}
+        onSignIn={async () => {
+          setAuthError(null);
+          try {
+            await signInWithPopup(auth, googleProvider);
+          } catch (err) {
+            const code = (err as { code?: string })?.code ?? '';
+            if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+              setAuthError('Sign-in could not complete. Please allow popups and try again.');
+            }
+          }
+        }}
+        onSignOut={async () => {
+          await signOut(auth);
+          showToast('Signed out of Admin Mode');
+        }}
+        initialTarget={adminTarget}
+        events={activeEvents}
+        gallery={activeGallery}
+        notices={activeNotices}
+        achievements={activeAchievements}
+        team={activeTeam}
+        siteMeta={siteMeta}
+        onRefreshAll={refreshPortalData}
+        onNotify={showToast}
       />
 
       {/* Confirmation Toast */}
@@ -3147,7 +3418,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-[4.75rem] md:bottom-7 left-1/2 -translate-x-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-md border border-[#D4AF60]/40 bg-[#0A1426] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#FBF9F5] shadow-md sm:whitespace-nowrap"
+            className="fixed bottom-[8.25rem] md:bottom-20 left-1/2 -translate-x-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-md border border-[#D4AF60]/40 bg-[#0A1426] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#FBF9F5] shadow-md sm:whitespace-nowrap"
           >
             <Check className="h-4 w-4 text-[#E2C174] shrink-0" aria-hidden="true" />
             <span>{toastMessage}</span>

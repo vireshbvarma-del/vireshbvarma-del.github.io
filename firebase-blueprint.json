@@ -14,6 +14,7 @@
           "type": "string",
           "enum": ["Upcoming", "Completed"]
         },
+        "academicYear": { "type": "string", "enum": ["2026–27", "2025–26"] },
         "date": { "type": "string", "minLength": 3, "maxLength": 40 },
         "time": { "type": "string", "minLength": 3, "maxLength": 60 },
         "venue": { "type": "string", "minLength": 2, "maxLength": 180 },
@@ -25,7 +26,7 @@
         "image": {
           "type": "string",
           "maxLength": 350000,
-          "pattern": "^(|https://[^\\s]+|/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+          "pattern": "^(|https://[^\\s]+|/(src/assets/images|assets/aistudio|assets/events-2526)/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
         },
         "figureLabel": { "type": "string", "maxLength": 180 },
         "summary": { "type": "string", "minLength": 10, "maxLength": 800 },
@@ -72,7 +73,7 @@
           "type": "string",
           "minLength": 10,
           "maxLength": 350000,
-          "pattern": "^(https://[^\\s]+|/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+          "pattern": "^(https://[^\\s]+|/(src/assets/images|assets/aistudio|assets/events-2526)/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
         },
         "aspect": { "type": "string", "enum": ["wide", "standard"] },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -231,10 +232,44 @@
           "maxLength": 20,
           "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
         },
+        "hiddenIds": { "type": "array" },
         "updatedAt": { "type": "string", "format": "date-time" },
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
       },
       "required": ["seeded", "updatedAt", "updatedBy"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "A DLLE faculty or student council member profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 6 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "group": {
+          "type": "string",
+          "enum": ["Leadership & Faculty", "Student Managers", "Deputy Student Managers", "Student Executives"]
+        },
+        "streamOrDept": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "portfolio": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "officeHours": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "photo": {
+          "type": "string",
+          "maxLength": 350000,
+          "pattern": "^(|https://[^\\s]+|/(src/assets/images|assets/aistudio|assets/events-2526)/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)|data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$"
+        },
+        "photoPosition": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["name", "initials", "role", "group", "streamOrDept", "portfolio", "officeHours", "email", "photo", "createdAt", "updatedAt", "createdBy"]
     },
     "AdminMember": {
       "title": "AdminMember",
@@ -278,6 +313,10 @@
     "/meta/{docId}": {
       "schema": "SiteMeta",
       "description": "Site initialization, urgent announcement banner, theme mode, and Udaan countdown metadata readable publicly and writable only by verified admins."
+    },
+    "/team/{memberId}": {
+      "schema": "TeamMember",
+      "description": "Publicly readable DLLE faculty and student council roster managed exclusively by verified admins."
     },
     "/admins/{adminUid}": {
       "schema": "AdminMember",

@@ -24,6 +24,8 @@ import {
   NOTICES,
   NoticeCategory,
   NoticeItem,
+  TeamGroup,
+  TeamMember,
 } from '../data/dlleData';
 import { auth, BOOTSTRAP_ADMIN_EMAIL, db, handleFirestoreError, OperationType } from './firebase';
 import { sanitizeImageUrl } from './imageUtils';
@@ -32,6 +34,12 @@ const EVENT_STATUSES: EventItem['status'][] = ['Upcoming', 'Completed'];
 const GALLERY_ASPECTS: GalleryItem['aspect'][] = ['wide', 'standard'];
 const NOTICE_CATEGORIES: NoticeCategory[] = ['Circulars', 'Deadlines', 'Diary'];
 const ACHIEVEMENT_YEARS: AchievementItem['year'][] = ['2026–27', '2025–26', '2024–25', '2023–24'];
+const TEAM_GROUPS: TeamGroup[] = [
+  'Leadership & Faculty',
+  'Student Managers',
+  'Deputy Student Managers',
+  'Student Executives',
+];
 const DOC_ID_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
 
 function assertValidDocId(id: string): string {
@@ -109,6 +117,7 @@ export interface SiteMetaData {
   announcementLinkLabel: string;
   announcementTarget: AnnouncementTarget;
   eventThemeMode: EventThemeMode;
+  hiddenIds: string[];
 }
 
 export const DEFAULT_SITE_META: SiteMetaData = {
@@ -118,6 +127,7 @@ export const DEFAULT_SITE_META: SiteMetaData = {
   announcementLinkLabel: '',
   announcementTarget: 'notices',
   eventThemeMode: 'heritage',
+  hiddenIds: [],
 };
 
 export function subscribeSiteMeta(
@@ -148,6 +158,9 @@ export function subscribeSiteMeta(
             : 'notices',
         eventThemeMode:
           mode && ['heritage', 'convocation'].includes(mode) ? mode : 'heritage',
+        hiddenIds: Array.isArray(data.hiddenIds)
+          ? data.hiddenIds.filter((id): id is string => typeof id === 'string' && DOC_ID_PATTERN.test(id))
+          : [],
       });
     })
     .catch((error) => {
@@ -161,6 +174,29 @@ export function subscribeSiteMeta(
   return () => {
     cancelled = true;
   };
+}
+
+export async function saveHiddenIds(hiddenIds: string[], currentSeeded: boolean): Promise<void> {
+  const uid = requireVerifiedAdminUid();
+  const cleanIds = Array.from(new Set(hiddenIds.filter((id) => DOC_ID_PATTERN.test(id)))).slice(
+    0,
+    150
+  );
+  const path = 'meta/site';
+  try {
+    await setDoc(
+      doc(db, 'meta', 'site'),
+      {
+        seeded: currentSeeded,
+        hiddenIds: cleanIds,
+        updatedAt: serverTimestamp(),
+        updatedBy: uid,
+      },
+      { merge: true }
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
 }
 
 export async function saveSiteAnnouncement(
@@ -216,6 +252,10 @@ export function subscribeEvents(
           return {
             item: {
               id: d.id,
+              academicYear:
+                data.academicYear === '2025–26' || data.academicYear === '2026–27'
+                  ? data.academicYear
+                  : undefined,
               title: String(data.title ?? ''),
               category: data.category as EventCategory,
               status: data.status as EventItem['status'],
@@ -580,6 +620,7 @@ export async function saveEventDoc(
     title: clampString(eventData.title, 160),
     category: eventData.category,
     status: eventData.status,
+    academicYear: eventData.academicYear === '2025–26' ? '2025–26' : '2026–27',
     date: clampString(eventData.date, 40),
     time: clampString(eventData.time, 60),
     venue: clampString(eventData.venue, 180),
@@ -596,10 +637,12 @@ export async function saveEventDoc(
   };
 
   try {
-    if (existingId) {
-      await updateDoc(doc(db, 'events', id), baseFields);
+    const ref = doc(db, 'events', id);
+    const snap = existingId ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, baseFields);
     } else {
-      await setDoc(doc(db, 'events', id), {
+      await setDoc(ref, {
         ...baseFields,
         createdAt: serverTimestamp(),
         createdBy: uid,
@@ -650,10 +693,12 @@ export async function saveGalleryDoc(
   };
 
   try {
-    if (existingId) {
-      await updateDoc(doc(db, 'gallery', id), baseFields);
+    const ref = doc(db, 'gallery', id);
+    const snap = existingId ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, baseFields);
     } else {
-      await setDoc(doc(db, 'gallery', id), {
+      await setDoc(ref, {
         ...baseFields,
         createdAt: serverTimestamp(),
         createdBy: uid,
@@ -698,10 +743,12 @@ export async function saveNoticeDoc(
   };
 
   try {
-    if (existingId) {
-      await updateDoc(doc(db, 'notices', id), baseFields);
+    const ref = doc(db, 'notices', id);
+    const snap = existingId ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, baseFields);
     } else {
-      await setDoc(doc(db, 'notices', id), {
+      await setDoc(ref, {
         ...baseFields,
         createdAt: serverTimestamp(),
         createdBy: uid,
@@ -743,10 +790,12 @@ export async function saveAchievementDoc(
   };
 
   try {
-    if (existingId) {
-      await updateDoc(doc(db, 'achievements', id), baseFields);
+    const ref = doc(db, 'achievements', id);
+    const snap = existingId ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, baseFields);
     } else {
-      await setDoc(doc(db, 'achievements', id), {
+      await setDoc(ref, {
         ...baseFields,
         createdAt: serverTimestamp(),
         createdBy: uid,
@@ -959,4 +1008,176 @@ export function buildSafeEnrollmentsCsv(rows: StudentEnrollmentDoc[]): string {
   ];
   return `\uFEFF${lines.join('\r\n')}`;
 }
+
+/* ---------- Admin CRUD: Team Members ---------- */
+export function subscribeTeam(
+  onValue: (items: TeamMember[]) => void,
+  onError?: (err: Error) => void
+) {
+  let cancelled = false;
+  const path = 'team';
+  const q = query(collection(db, 'team'), where('group', 'in', TEAM_GROUPS), limit(150));
+  getDocs(q)
+    .then((snapshot) => {
+      if (cancelled) return;
+      const list = snapshot.docs
+        .map((d) => {
+          const data = d.data();
+          const rawGroup = String(data.group ?? 'Student Executives') as TeamGroup;
+          return {
+            item: {
+              id: d.id,
+              name: String(data.name ?? ''),
+              initials: String(data.initials ?? 'DL'),
+              role: String(data.role ?? ''),
+              group: TEAM_GROUPS.includes(rawGroup) ? rawGroup : 'Student Executives',
+              streamOrDept: String(data.streamOrDept ?? ''),
+              portfolio: String(data.portfolio ?? ''),
+              officeHours: String(data.officeHours ?? ''),
+              email: String(data.email ?? ''),
+              photo: data.photo ? sanitizeImageUrl(String(data.photo)) ?? '' : '',
+              photoPosition: data.photoPosition ? String(data.photoPosition) : 'object-top',
+            } as TeamMember,
+            createdAt: toMillis(data.createdAt),
+          };
+        })
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .map((entry) => entry.item);
+      onValue(list);
+    })
+    .catch((error) => {
+      if (cancelled) return;
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError && wrapped instanceof Error) onError(wrapped);
+      }
+    });
+  return () => {
+    cancelled = true;
+  };
+}
+
+export async function saveTeamMemberDoc(
+  memberData: Omit<TeamMember, 'id'>,
+  existingId?: string
+): Promise<string> {
+  const uid = requireVerifiedAdminUid();
+  const id = existingId ? assertValidDocId(existingId) : makeDocId('tm');
+  const path = `team/${id}`;
+
+  const rawPhoto = memberData.photo?.trim() ?? '';
+  const safePhoto = rawPhoto ? sanitizeImageUrl(rawPhoto) : '';
+  if (rawPhoto && !safePhoto) {
+    throw new Error('Member photo must be an uploaded raster image or a valid https:// URL.');
+  }
+
+  const initialsFallback = memberData.name
+    .trim()
+    .replace(/^(Dr\.|Prof\.|Mr\.|Ms\.|Mrs\.|CA)\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('') || 'DL';
+
+  const baseFields: Record<string, unknown> = {
+    name: clampString(memberData.name, 120),
+    initials: clampString(memberData.initials || initialsFallback, 6),
+    role: clampString(memberData.role, 120),
+    group: TEAM_GROUPS.includes(memberData.group) ? memberData.group : 'Student Executives',
+    streamOrDept: clampString(memberData.streamOrDept, 120),
+    portfolio: clampString(memberData.portfolio, 400),
+    officeHours: clampString(memberData.officeHours, 100),
+    email: clampString(memberData.email.toLowerCase(), 160),
+    photo: safePhoto ?? '',
+    photoPosition: clampString(memberData.photoPosition || 'object-top', 40),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    const ref = doc(db, 'team', id);
+    const snap = existingId ? await getDoc(ref) : null;
+    if (snap?.exists()) {
+      await updateDoc(ref, baseFields);
+    } else {
+      await setDoc(ref, {
+        ...baseFields,
+        createdAt: serverTimestamp(),
+        createdBy: uid,
+      });
+    }
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, existingId ? OperationType.UPDATE : OperationType.CREATE, path);
+  }
+}
+
+export async function deleteTeamMemberDoc(id: string): Promise<void> {
+  requireVerifiedAdminUid();
+  const safeId = assertValidDocId(id);
+  const path = `team/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'team', safeId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+/* ---------- Delegated Admin Registry (Bootstrap Admin Only) ---------- */
+export interface AdminMemberDoc {
+  uid: string;
+  email: string;
+  label: string;
+}
+
+export async function listAdminMembers(): Promise<AdminMemberDoc[]> {
+  requireVerifiedAdminUid();
+  const path = 'admins';
+  try {
+    const snap = await getDocs(query(collection(db, 'admins'), limit(50)));
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        uid: d.id,
+        email: String(data.email ?? ''),
+        label: String(data.label ?? ''),
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveAdminMemberDoc(payload: {
+  uid: string;
+  email: string;
+  label: string;
+}): Promise<void> {
+  const actorUid = requireVerifiedAdminUid();
+  const safeUid = assertValidDocId(payload.uid.trim());
+  const path = `admins/${safeUid}`;
+  try {
+    await setDoc(doc(db, 'admins', safeUid), {
+      email: clampString(payload.email.toLowerCase(), 160),
+      label: clampString(payload.label, 80),
+      addedAt: serverTimestamp(),
+      addedBy: actorUid,
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteAdminMemberDoc(targetUid: string): Promise<void> {
+  requireVerifiedAdminUid();
+  const safeUid = assertValidDocId(targetUid.trim());
+  const path = `admins/${safeUid}`;
+  try {
+    await deleteDoc(doc(db, 'admins', safeUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 

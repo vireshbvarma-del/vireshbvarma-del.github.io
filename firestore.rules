@@ -47,9 +47,10 @@ service cloud.firestore {
     function isValidImageUrl(url) {
       return url is string &&
         url.size() <= 350000 &&
+        !url.matches('.*\\.\\..*') &&
         (
           url.matches('^https://[^\\s]+$') ||
-          url.matches('^/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$') ||
+          url.matches('^/(src/assets/images|assets/aistudio|assets/events-2526)/[a-zA-Z0-9._\\-]+\\.(jpg|jpeg|png|webp)$') ||
           url.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
         );
     }
@@ -78,6 +79,21 @@ service cloud.firestore {
         list[list.size() - 1].size() <= 400;
     }
 
+    function isValidOptionalIdList(data, key, maxItems) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxItems &&
+        (
+          data[key].size() == 0 || (
+            data[key][0] is string && data[key][0].size() >= 1 && data[key][0].size() <= 128 &&
+            data[key][data[key].size() - 1] is string &&
+            data[key][data[key].size() - 1].size() >= 1 &&
+            data[key][data[key].size() - 1].size() <= 128
+          )
+        )
+      );
+    }
+
     // ---------- Entity Validation Blueprints ----------
 
     function isValidEvent(data) {
@@ -87,7 +103,7 @@ service cloud.firestore {
           'coordinator', 'summary', 'highlights', 'createdAt', 'updatedAt', 'createdBy'
         ]) &&
         data.keys().hasOnly([
-          'title', 'category', 'status', 'date', 'time', 'venue',
+          'title', 'category', 'status', 'academicYear', 'date', 'time', 'venue',
           'creditHours', 'seatsTotal', 'seatsRegistered', 'projectCode',
           'coordinator', 'image', 'figureLabel', 'summary', 'highlights',
           'createdAt', 'updatedAt', 'createdBy'
@@ -95,6 +111,7 @@ service cloud.firestore {
         data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
         data.category in ['Udaan Festival', 'Community', 'Entrepreneurship', 'Sustainability', 'Workshop'] &&
         data.status in ['Upcoming', 'Completed'] &&
+        (!('academicYear' in data) || data.academicYear in ['2026–27', '2025–26']) &&
         data.date is string && data.date.size() >= 3 && data.date.size() <= 40 &&
         data.time is string && data.time.size() >= 3 && data.time.size() <= 60 &&
         data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 180 &&
@@ -203,13 +220,39 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidTeamMember(data) {
+      return data.keys().hasAll([
+          'name', 'initials', 'role', 'group', 'streamOrDept',
+          'portfolio', 'officeHours', 'email', 'photo',
+          'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'initials', 'role', 'group', 'streamOrDept',
+          'portfolio', 'officeHours', 'email', 'photo', 'photoPosition',
+          'createdAt', 'updatedAt', 'createdBy'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 6 &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 120 &&
+        data.group in ['Leadership & Faculty', 'Student Managers', 'Deputy Student Managers', 'Student Executives'] &&
+        data.streamOrDept is string && data.streamOrDept.size() >= 2 && data.streamOrDept.size() <= 120 &&
+        data.portfolio is string && data.portfolio.size() >= 5 && data.portfolio.size() <= 400 &&
+        data.officeHours is string && data.officeHours.size() >= 2 && data.officeHours.size() <= 100 &&
+        isValidEmail(data.email) &&
+        (data.photo == '' || isValidImageUrl(data.photo)) &&
+        isValidOptionalString(data, 'photoPosition', 40) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
     function isValidSiteMeta(data) {
       return data.keys().hasAll(['seeded', 'updatedAt', 'updatedBy']) &&
         data.keys().hasOnly([
           'seeded', 'announcementEnabled', 'announcementText',
           'announcementLinkLabel', 'announcementTarget', 'eventThemeMode',
           'countdownEnabled', 'countdownTitle', 'countdownSubtitle', 'countdownDate',
-          'updatedAt', 'updatedBy'
+          'hiddenIds', 'updatedAt', 'updatedBy'
         ]) &&
         data.seeded is bool &&
         (!('announcementEnabled' in data) || data.announcementEnabled is bool) &&
@@ -225,6 +268,7 @@ service cloud.firestore {
         (!('countdownDate' in data) ||
           (data.countdownDate is string && data.countdownDate.size() <= 20 &&
             data.countdownDate.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$'))) &&
+        isValidOptionalIdList(data, 'hiddenIds', 150) &&
         data.updatedAt is timestamp &&
         data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
     }
@@ -257,7 +301,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'category', 'status', 'date', 'time', 'venue',
+          'title', 'category', 'status', 'academicYear', 'date', 'time', 'venue',
           'creditHours', 'seatsTotal', 'seatsRegistered', 'projectCode',
           'coordinator', 'image', 'figureLabel', 'summary', 'highlights', 'updatedAt'
         ]) &&
@@ -358,6 +402,30 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(enrollmentId) && isAdmin();
     }
 
+    match /team/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if resource.data.group in ['Leadership & Faculty', 'Student Managers', 'Deputy Student Managers', 'Student Executives'];
+      allow create: if isVerifiedUser() &&
+        isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'initials', 'role', 'group', 'streamOrDept',
+          'portfolio', 'officeHours', 'email', 'photo', 'photoPosition', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(memberId) && isAdmin();
+    }
+
     match /meta/{docId} {
       allow get: if docId == 'site';
       allow list: if false;
@@ -376,7 +444,7 @@ service cloud.firestore {
           'seeded', 'announcementEnabled', 'announcementText',
           'announcementLinkLabel', 'announcementTarget', 'eventThemeMode',
           'countdownEnabled', 'countdownTitle', 'countdownSubtitle', 'countdownDate',
-          'updatedAt', 'updatedBy'
+          'hiddenIds', 'updatedAt', 'updatedBy'
         ]) &&
         isAdmin();
       allow delete: if false;

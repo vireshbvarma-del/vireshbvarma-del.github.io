@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Pencil,
   Share2,
   X,
 } from 'lucide-react';
@@ -58,9 +59,10 @@ function useModalLock(isOpen: boolean, onClose: () => void) {
 interface NoticeSheetProps {
   notice: NoticeItem | null;
   onClose: () => void;
+  onEditNotice?: (notice: NoticeItem) => void;
 }
 
-export function NoticeSheet({ notice, onClose }: NoticeSheetProps) {
+export function NoticeSheet({ notice, onClose, onEditNotice }: NoticeSheetProps) {
   const [copied, setCopied] = useState(false);
   useModalLock(Boolean(notice), onClose);
 
@@ -192,6 +194,17 @@ export function NoticeSheet({ notice, onClose }: NoticeSheetProps) {
                 )}
               </button>
 
+              {onEditNotice && (
+                <button
+                  type="button"
+                  onClick={() => onEditNotice(notice)}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#8B6B2E]/50 bg-[#FCF6E6] px-4 py-2 text-sm font-semibold text-[#6F521D] hover:bg-[#F5E9CB] transition-colors cursor-pointer"
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  <span>Edit Notice</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={onClose}
@@ -211,9 +224,10 @@ export function NoticeSheet({ notice, onClose }: NoticeSheetProps) {
 interface EventSheetProps {
   event: EventItem | null;
   onClose: () => void;
+  onEditEvent?: (event: EventItem) => void;
 }
 
-export function EventSheet({ event, onClose }: EventSheetProps) {
+export function EventSheet({ event, onClose, onEditEvent }: EventSheetProps) {
   const [shared, setShared] = useState(false);
   const [photoIdx, setPhotoIdx] = useState(0);
   const [photoDir, setPhotoDir] = useState(1);
@@ -527,6 +541,17 @@ export function EventSheet({ event, onClose }: EventSheetProps) {
                   </>
                 )}
               </button>
+
+              {onEditEvent && (
+                <button
+                  type="button"
+                  onClick={() => onEditEvent(event)}
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#8B6B2E]/50 bg-[#FCF6E6] px-4 py-2 text-sm font-semibold text-[#6F521D] hover:bg-[#F5E9CB] transition-colors cursor-pointer"
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  <span>Edit Event</span>
+                </button>
+              )}
 
               <button
                 type="button"

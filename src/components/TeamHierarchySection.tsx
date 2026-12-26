@@ -135,6 +135,7 @@ function getWingGridClass(count: number): string {
 }
 
 interface TeamHierarchySectionProps {
+  members?: TeamMember[];
   copiedEmailId: string | null;
   onCopyEmail: (memberId: string, email: string) => void;
 }
@@ -146,12 +147,14 @@ function FullPortraitFrame({
   initials,
   aspectClass = 'aspect-[4/5]',
   tone = 'light',
+  isProtected = false,
 }: {
   src?: string;
   alt: string;
   initials: string;
   aspectClass?: string;
   tone?: 'light' | 'navy';
+  isProtected?: boolean;
 }) {
   const safeSrc = sanitizeImageUrl(src);
   const [failed, setFailed] = useState(!safeSrc);
@@ -193,8 +196,8 @@ function FullPortraitFrame({
 
   return (
     <div
-      onContextMenu={(e) => e.preventDefault()}
-      className={`protected-portrait-surface relative w-full overflow-hidden select-none ${aspectClass} ${
+      onContextMenu={isProtected ? (e) => e.preventDefault() : undefined}
+      className={`${isProtected ? 'protected-portrait-surface select-none ' : ''}relative w-full overflow-hidden ${aspectClass} ${
         tone === 'navy' ? 'bg-[#0B172C]' : 'bg-[#F3EEE4]'
       }`}
     >
@@ -215,15 +218,26 @@ function FullPortraitFrame({
           tone === 'navy' ? 'bg-[#081224]/35' : 'bg-[#FBF9F5]/30'
         }`}
       />
-      {/* Protected Uncropped Full-Size Portrait (Canvas Watermark + Anti-Moiré + Privacy Shield) */}
       <div className="relative z-10 h-full w-full">
-        <ProtectedPortrait
-          src={safeSrc}
-          alt={alt}
-          tone={tone}
-          lazy
-          onError={() => setFailed(true)}
-        />
+        {isProtected ? (
+          <ProtectedPortrait
+            src={safeSrc}
+            alt={alt}
+            tone={tone}
+            lazy
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <img
+            src={safeSrc}
+            alt={alt}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailed(true)}
+            className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+          />
+        )}
       </div>
     </div>
   );
@@ -317,6 +331,7 @@ function RegalLeadershipCard({
           initials={member.initials}
           aspectClass="aspect-[4/4] sm:aspect-[4/4]"
           tone="navy"
+          isProtected={member.group === 'Student Executives'}
         />
         <span
           aria-hidden="true"
@@ -431,6 +446,7 @@ function ArchivalMemberCard({
           initials={member.initials}
           aspectClass="aspect-[4/5]"
           tone="light"
+          isProtected={member.group === 'Student Executives'}
         />
         <span
           aria-hidden="true"
@@ -621,12 +637,21 @@ function MemberLightbox({
                 <div className="overflow-hidden rounded-lg bg-[#0A1426] flex items-center justify-center">
                   {safeSrc ? (
                     <div className="h-[58dvh] sm:h-[66dvh] w-[88vw] sm:w-[560px] lg:w-[680px] max-w-[92vw]">
-                      <ProtectedPortrait
-                        src={safeSrc}
-                        alt={current.name}
-                        tone="navy"
-                        lazy={false}
-                      />
+                      {current.group === 'Student Executives' ? (
+                        <ProtectedPortrait
+                          src={safeSrc}
+                          alt={current.name}
+                          tone="navy"
+                          lazy={false}
+                        />
+                      ) : (
+                        <img
+                          src={safeSrc}
+                          alt={current.name}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-contain"
+                        />
+                      )}
                     </div>
                   ) : (
                     <div className="flex h-64 w-64 items-center justify-center font-serif text-3xl font-semibold text-[#E2C174]">
@@ -715,30 +740,32 @@ function MemberLightbox({
 }
 
 export function TeamHierarchySection({
+  members,
   copiedEmailId,
   onCopyEmail,
 }: TeamHierarchySectionProps) {
+  const roster = members ?? TEAM_MEMBERS;
   const [activeFilter, setActiveFilter] = useState<HierarchyFilter>('All');
   const [activeWingFilter, setActiveWingFilter] = useState<string>('All');
   const [collapsedWings, setCollapsedWings] = useState<Record<string, boolean>>({});
   const [lightboxState, setLightboxState] = useState<MemberLightboxState | null>(null);
 
   const tiers = useMemo(() => {
-    const patrons = TEAM_MEMBERS.filter(
+    const patrons = roster.filter(
       (m) => m.group === 'Leadership & Faculty' && m.role.includes('Principal')
     );
-    const conveners = TEAM_MEMBERS.filter(
+    const conveners = roster.filter(
       (m) => m.group === 'Leadership & Faculty' && m.role.includes('Convener')
     );
-    const faculty = TEAM_MEMBERS.filter(
+    const faculty = roster.filter(
       (m) =>
         m.group === 'Leadership & Faculty' &&
         !m.role.includes('Principal') &&
         !m.role.includes('Convener')
     );
-    const studentManagers = TEAM_MEMBERS.filter((m) => m.group === 'Student Managers');
-    const deputyManagers = TEAM_MEMBERS.filter((m) => m.group === 'Deputy Student Managers');
-    const studentExecutives = TEAM_MEMBERS.filter((m) => m.group === 'Student Executives');
+    const studentManagers = roster.filter((m) => m.group === 'Student Managers');
+    const deputyManagers = roster.filter((m) => m.group === 'Deputy Student Managers');
+    const studentExecutives = roster.filter((m) => m.group === 'Student Executives');
 
     const wingMap = new Map<string, TeamMember[]>();
     for (const exec of studentExecutives) {
@@ -771,7 +798,7 @@ export function TeamHierarchySection({
       studentExecutives,
       executiveWings,
     };
-  }, []);
+  }, [roster]);
 
   const visibleExecutiveWings = useMemo(() => {
     if (activeWingFilter === 'All') return tiers.executiveWings;
@@ -818,8 +845,8 @@ export function TeamHierarchySection({
                 const active = activeFilter === tab.id;
                 const count =
                   tab.id === 'All'
-                    ? TEAM_MEMBERS.length
-                    : TEAM_MEMBERS.filter((m) => m.group === tab.id).length;
+                    ? roster.length
+                    : roster.filter((m) => m.group === tab.id).length;
                 return (
                   <button
                     key={tab.id}
